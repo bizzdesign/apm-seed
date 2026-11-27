@@ -4,11 +4,13 @@ import { type AttributeUpdate, type CategoryDef, type ExistingObject, type Inven
 
 /**
  * The signed-in environment as a seeding target. Every SDK call APM Seed makes
- * is in this file: reads of counts, names and the attribute model, and three
- * writes (create objects, set their attributes, create relations). A seeding
- * run never updates, hides or deletes anything it didn't create in that run.
- * The one exception is the separate, confirmed owner update: it rewrites the
- * owner fields of objects with the sample's names (src/owners.ts).
+ * is in this file: reads of counts, names and the attribute model, three
+ * writes (create objects, set their attributes, create relations) and one
+ * delete. A seeding run never updates, hides or deletes anything it didn't
+ * create in that run, with two exceptions, each its own confirmed choice:
+ * deleting an earlier sample first (objects with the sample's names,
+ * src/clear.ts), and the owner update, which rewrites the owner fields of
+ * those objects (src/owners.ts).
  */
 
 const PAGE = 100;
@@ -105,9 +107,13 @@ export function tenantTarget(session: SignedIn, label: string): Target {
 
     async objectsNamed(type, names, categoryIds) {
       const out: ExistingObject[] = [];
-      if (!categoryIds.length) return out;
       for (const part of chunks(names, PAGE)) {
-        const objects = kg.getObjects({ filter: { types: [type], names: part }, selector: { attributeCategories: { ids: categoryIds } } });
+        const filter = { types: [type], names: part };
+        if (!categoryIds.length) {
+          for await (const o of kg.getObjects({ filter, selector: {} }).stream()) out.push({ id: o.id, type, name: o.name, attributes: [] });
+          continue;
+        }
+        const objects = kg.getObjects({ filter, selector: { attributeCategories: { ids: categoryIds } } });
         for await (const o of objects.stream()) {
           out.push({
             id: o.id,
@@ -138,6 +144,12 @@ export function tenantTarget(session: SignedIn, label: string): Target {
     async createRelations(relations: NewRelation[]) {
       const result = await kg.createRelations(relations.map((r) => ({ id: uuid(r.id), roleName: r.roleName, sourceObjectId: uuid(r.sourceObjectId), targetObjectId: uuid(r.targetObjectId), name: '' })));
       if (!result.ok) throw failure('Creating relations', result.val);
+    },
+
+    // Deleting an object deletes its relations and attribute values with it.
+    async deleteObjects(ids: string[]) {
+      const result = await kg.deleteObjects({ ids: ids.map(uuid) });
+      if (!result.ok) throw failure('Deleting the earlier sample', result.val);
     },
   };
 }

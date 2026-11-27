@@ -3,6 +3,7 @@ import '@fontsource-variable/inter';
 import { logoSvg } from './brand';
 import { renderConnect } from './connect';
 import { type Connection, activeId, savedConnections, setActive } from './connection';
+import { type EarlierSample, MAX_DELETES, describeEarlier, earlierSample } from './clear';
 import { demoTarget } from './demo';
 import { renderHelp } from './help';
 import { MAX_OWNER_WRITES, type OwnerPlan, ownerFields, ownerReview, planOwners, sampleNames } from './owners';
@@ -170,10 +171,13 @@ async function check(options: Options, form: HTMLFormElement): Promise<void> {
   try {
     const fill = options.portfolio && (options.attributes || options.owners);
     const types: SeedType[] = ['BDCore.Application', 'BDCore.SoftwareTechnology'];
-    const [inventory, defs, people] = await Promise.all([
+    const all = sampleNames();
+    const [inventory, defs, people, earlier] = await Promise.all([
       t.inventory(plannedNames(options)),
       fill ? Promise.all(types.map((type) => t.definitions(type))) : Promise.resolve([[], []] as CategoryDef[][]),
       options.owners && options.realPeople && fill ? t.people().catch(() => [] as string[]) : Promise.resolve(undefined),
+      // Every object with one of the sample's names, whatever this run adds: what “delete the earlier sample” removes.
+      Promise.all(SEED_TYPES.map((type) => t.objectsNamed(type, all[type], []))).then((found) => earlierSample(found.flat())),
     ]);
     const realPeople = people && people.length ? people : undefined;
     const plan = buildPlan({
@@ -195,7 +199,7 @@ async function check(options: Options, form: HTMLFormElement): Promise<void> {
         : options.realPeople
           ? 'from sample names (this environment’s people couldn’t be read)'
           : 'from sample names';
-    openReview(inventory, plan, owners);
+    openReview(inventory, plan, owners, earlier);
   } catch (error) {
     problems.textContent = `Couldn’t check the environment: ${message(error)}`;
   } finally {
@@ -204,8 +208,23 @@ async function check(options: Options, form: HTMLFormElement): Promise<void> {
   }
 }
 
-function openReview(inventory: Parameters<typeof review>[0], plan: Plan, owners: string | undefined): void {
+function openReview(inventory: Parameters<typeof review>[0], plan: Plan, owners: string | undefined, earlier: EarlierSample): void {
   const r = review(inventory, plan, owners);
+  const old = earlier.ids.length;
+  const objects = (count: number) => `${n(count)} ${count === 1 ? 'object' : 'objects'}`;
+  const text = {
+    alongside: 'The sample is <strong>added alongside</strong> what’s here. Nothing that exists is changed or removed, and APM Seed can’t undo the run: remove the sample in Unify if you change your mind.',
+    replace: `The earlier sample is <strong>deleted first</strong>: ${objects(old)}, with their relations and attribute values. Only once that has finished is the new sample added. Everything else here stays. Deleting can’t be undone.`,
+    ackAlongside: 'I understand the sample is added to an environment that already contains data.',
+    ackReplace: `I understand ${objects(old)} are deleted permanently before the sample is added.`,
+    writesAlongside: `${n(r.writes)} changes in all, written in small batches. Keep this tab open until it’s done.`,
+    writesReplace: `${objects(old)} deleted, then ${n(r.writes)} changes, written in small batches. Keep this tab open until it’s done.`,
+  };
+  const clearOption = !old
+    ? ''
+    : old > MAX_DELETES
+      ? `<p class="clear muted small">${objects(old)} here have the sample’s names (${esc(describeEarlier(earlier))}): more than the ${n(MAX_DELETES)} one run may delete, so APM Seed can’t delete them first. Remove some in Unify, then check again.</p>`
+      : `<label class="check clear"><input type="checkbox" data-clear /><span><strong>Delete the earlier sample first</strong><span class="hint">The ${esc(describeEarlier(earlier))} here with the sample’s names, copies included, with their relations and attribute values. Everything else stays.</span></span></label>`;
   const dialog = document.createElement('dialog');
   dialog.className = `review ${r.hasData ? 'has-data' : 'empty'}`;
   dialog.setAttribute('aria-labelledby', 'review-title');
@@ -215,20 +234,21 @@ function openReview(inventory: Parameters<typeof review>[0], plan: Plan, owners:
       <h2 id="review-title" tabindex="-1">${r.hasData ? '⚠️ ' : ''}${esc(r.headline)}</h2>
       ${
         r.hasData
-          ? `<p>The sample is <strong>added alongside</strong> what’s here. Nothing that exists is changed or removed, and APM Seed can’t undo the run: remove the sample in Unify if you change your mind.</p>`
+          ? `<p data-intro>${text.alongside}</p>`
           : '<p>Nothing is here yet, so the sample becomes the whole portfolio.</p>'
       }
       <table class="existing">
         <caption>In the environment now</caption>
         <tbody>${r.existing.map((e) => `<tr><th scope="row">${esc(e.label)}</th><td>${n(e.count)}</td></tr>`).join('')}</tbody>
       </table>
-      ${r.clashes.length ? `<div class="clashes"><strong>Names that will appear twice</strong><ul>${r.clashes.map((c) => `<li>${esc(c)}</li>`).join('')}</ul><p class="muted small">APM Seed creates new objects; it doesn’t merge into ones with the same name. Was the sample added here before?</p></div>` : ''}
+      ${r.clashes.length ? `<div class="clashes" data-clashes><strong>Names that will appear twice</strong><ul>${r.clashes.map((c) => `<li>${esc(c)}</li>`).join('')}</ul><p class="muted small">APM Seed creates new objects; it doesn’t merge into ones with the same name. Was the sample added here before?</p></div>` : ''}
       <h3>What APM Seed adds</h3>
       <ul class="adds">${r.adds.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>
-      <p class="muted small">${n(r.writes)} changes in all, written in small batches. Keep this tab open until it’s done.</p>
+      ${clearOption}
+      <p class="muted small" data-writes>${text.writesAlongside}</p>
       ${
         r.hasData
-          ? `<label class="check ack"><input type="checkbox" data-ack /><span>I understand the sample is added to an environment that already contains data.</span></label>`
+          ? `<label class="check ack"><input type="checkbox" data-ack /><span data-ack-text>${text.ackAlongside}</span></label>`
           : ''
       }
       <div class="row end">
@@ -238,11 +258,26 @@ function openReview(inventory: Parameters<typeof review>[0], plan: Plan, owners:
     </form>`;
   document.body.append(dialog);
   const go = dialog.querySelector<HTMLButtonElement>('[data-seed]')!;
-  dialog.querySelector<HTMLInputElement>('[data-ack]')?.addEventListener('change', (e) => (go.disabled = !(e.target as HTMLInputElement).checked));
+  const ack = dialog.querySelector<HTMLInputElement>('[data-ack]');
+  const clear = dialog.querySelector<HTMLInputElement>('[data-clear]');
+  ack?.addEventListener('change', () => (go.disabled = !ack.checked));
+  // Choosing to delete changes what is confirmed, so the tick has to be given again.
+  clear?.addEventListener('change', () => {
+    const replace = clear.checked;
+    dialog.querySelector('[data-intro]')!.innerHTML = replace ? text.replace : text.alongside;
+    dialog.querySelector('[data-ack-text]')!.textContent = replace ? text.ackReplace : text.ackAlongside;
+    dialog.querySelector('[data-writes]')!.textContent = replace ? text.writesReplace : text.writesAlongside;
+    dialog.querySelector<HTMLElement>('[data-clashes]')?.toggleAttribute('hidden', replace);
+    dialog.classList.toggle('deleting', replace);
+    go.textContent = replace ? `Delete ${objects(old)} and add the sample` : 'Add the sample';
+    if (ack) ack.checked = false;
+    go.disabled = true;
+  });
   dialog.addEventListener('close', () => {
     const confirmed = dialog.returnValue === 'seed';
+    const deletes = clear?.checked ? earlier.ids : [];
     dialog.remove();
-    if (confirmed) void seed(plan);
+    if (confirmed) void seed({ ...plan, deletes });
   });
   dialog.showModal();
   // The heading, not a button: the warning at the top stays in view.
@@ -274,7 +309,7 @@ async function checkOwners(button: HTMLButtonElement): Promise<void> {
       return;
     }
     const names = sampleNames();
-    const objects = (await Promise.all(SEED_TYPES.map((type) => t.objectsNamed(type, names[type], [...new Set(fields[type].map((f) => f.categoryId))])))).flat();
+    const objects = (await Promise.all(SEED_TYPES.map((type) => (fields[type].length ? t.objectsNamed(type, names[type], [...new Set(fields[type].map((f) => f.categoryId))]) : [])))).flat();
     const plan = planOwners({ objects, fields, people, rng: mulberry32((Math.random() * 2 ** 32) >>> 0) });
     if (!plan.writes) {
       problems.textContent = 'None of the sample’s objects with owner attributes are here. Add the sample first.';
@@ -343,12 +378,13 @@ function seed(plan: Plan): Promise<void> {
     eyebrow: 'Adding the sample',
     title: `Seeding ${target!.label}`,
     done: [
+      plan.deletes?.length ? `Deleted the earlier sample: ${n(plan.deletes.length)} ${plan.deletes.length === 1 ? 'object' : 'objects'}, with their relations` : '',
       c.applications || c.technologies ? `${n(c.applications)} applications and ${n(c.technologies)} technologies` : '',
       c.attributeUpdates ? `Attribute values on ${n(c.attributeUpdates)} of them` : '',
       c.capabilities ? `${n(c.capabilities)} capabilities` : '',
       c.hierarchy + c.enables + c.dependsOn ? `${n(c.hierarchy + c.enables + c.dependsOn)} relations` : '',
     ].filter(Boolean),
-    stopped: 'Running again adds a fresh copy, so remove the partial sample in Unify first, or check what’s there.',
+    stopped: 'Check the environment again and tick “Delete the earlier sample first” to clear what was written and start over.',
   });
 }
 
@@ -364,6 +400,7 @@ interface WriteView {
 /** Writes a plan with a progress bar, then a summary (or how far it got). */
 async function write(plan: Plan, view: WriteView): Promise<void> {
   const t = target!;
+  const total = (plan.deletes?.length ?? 0) + plan.writes;
   app.innerHTML = `
     <section class="page">
       ${header()}
@@ -373,8 +410,8 @@ async function write(plan: Plan, view: WriteView): Promise<void> {
       </div>
       <div class="panel progress" aria-live="polite">
         <p class="step">Starting…</p>
-        <progress max="${plan.writes}" value="0"></progress>
-        <p class="muted small count">0 of ${n(plan.writes)}</p>
+        <progress max="${total}" value="0"></progress>
+        <p class="muted small count">0 of ${n(total)}</p>
       </div>
     </section>`;
   wireHeader();
@@ -395,7 +432,7 @@ async function write(plan: Plan, view: WriteView): Promise<void> {
     app.querySelector('.progress')!.innerHTML = `
       <h2 class="bad">Stopped</h2>
       <p>${esc(message(error))}</p>
-      <p class="muted">${n(written)} of ${n(plan.writes)} changes were written before it stopped; they stay in the environment. ${esc(view.stopped)}</p>
+      <p class="muted">${n(written)} of ${n(total)} changes were made before it stopped; they stay that way. ${esc(view.stopped)}</p>
       <div class="row"><a class="button primary" href="${esc(home())}">Back to the start</a></div>`;
   } finally {
     window.removeEventListener('beforeunload', leave);

@@ -136,9 +136,11 @@ export interface Target {
   inventory(names: Record<SeedType, string[]>): Promise<Inventory>;
   definitions(type: SeedType): Promise<CategoryDef[]>;
   people(): Promise<string[]>;
-  /** The objects of this type with one of these names, with their current values in these categories. */
+  /** The objects of this type with one of these names, with their current values in these categories (none when empty). */
   objectsNamed(type: SeedType, names: string[], categoryIds: string[]): Promise<ExistingObject[]>;
   createObjects(objects: NewObject[]): Promise<void>;
   updateObjects(updates: AttributeUpdate[]): Promise<void>;
   createRelations(relations: NewRelation[]): Promise<void>;
+  /** Permanently deletes these objects, with their relations and attribute values. */
+  deleteObjects(ids: string[]): Promise<void>;
 }

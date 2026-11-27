@@ -417,6 +417,19 @@ ul.adds {
   margin: 6px 0;
   padding-left: 1.2em;
 }
+label.check.clear {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+dialog.deleting label.check.clear,
+dialog.deleting label.ack {
+  border-color: var(--bad);
+}
+p.clear {
+  margin-top: 12px;
+}
 label.ack {
   margin-top: 12px;
   padding: 12px;

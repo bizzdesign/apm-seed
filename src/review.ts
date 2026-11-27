@@ -7,6 +7,8 @@ import { type Inventory, SEED_TYPES, TYPE_LABEL } from './types';
  */
 
 export const n = (x: number) => x.toLocaleString('en-GB');
+/** “a”, “a and b”, “a, b and c”. */
+export const andList = (items: readonly string[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`);
 const plural = (count: number, one: string, many: string) => `${n(count)} ${count === 1 ? one : many}`;
 
 export interface Review {

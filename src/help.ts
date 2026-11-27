@@ -28,6 +28,7 @@ export function renderHelp(app: HTMLElement, o: { redirect: string; back: string
         <a href="#admin">For admins: add APM Seed once</a>
         <a href="#connect-steps">For everyone: connect</a>
         <a href="#next-time">Next time</a>
+        <a href="#start-over">Starting over</a>
         <a href="#owners">Updating owners later</a>
         <a href="#privacy">What APM Seed writes</a>
         <a href="#trouble">If it doesn’t work</a>
@@ -78,6 +79,25 @@ export function renderHelp(app: HTMLElement, o: { redirect: string; back: string
         </ul>
       </article>
 
+      <article class="panel" id="start-over">
+        <h2>Starting over: delete the earlier sample first</h2>
+        <p>If the sample was added here before (for example by a run that stopped halfway, or an older version of APM Seed), the review offers <strong>Delete the earlier sample first</strong>. Tick it to replace the earlier sample instead of adding a second copy next to it.</p>
+        <h3>What it does</h3>
+        <ul>
+          <li>It finds the applications, technologies and capabilities whose name is one of the sample’s, every copy included, and says how many there are of each.</li>
+          <li>When you tick it, the review says exactly how many objects are deleted, and you tick again that you understand they’re deleted permanently. The button then reads <em>Delete … and add the sample</em>.</li>
+          <li>It deletes those objects first, with their relations, attribute values and their places in views. Only once that has finished does it add the new sample. If deleting stops partway, nothing new is added.</li>
+          <li>Everything else stays: objects with other names, other element types, and views themselves.</li>
+        </ul>
+        <h3>What it needs</h3>
+        <ul>
+          <li><strong>Objects with the sample’s names.</strong> It recognises the sample by name only, so an object you made yourself with one of those names (say “Human Resources”) is deleted too. The review lists the counts per type; check them before you tick.</li>
+          <li><strong>At most 500 of them.</strong> If more objects have the sample’s names (the sample was added three or more times), the option isn’t offered: remove some in Unify, then check again.</li>
+          <li><strong>An account allowed to delete in the model</strong>, as well as create in it.</li>
+        </ul>
+        <p class="muted small">Deleting can’t be undone. If the objects matter, export the model first.</p>
+      </article>
+
       <article class="panel" id="owners">
         <h2>Updating owners later</h2>
         <p>A new environment usually has few people with an account, so the sample is often added with sample names as owners (Sarah Chen, Marcus Webb, …). Once your colleagues have joined, <strong>Update owners</strong> (below the choices on the start page) makes them the owners instead.</p>
@@ -92,7 +112,7 @@ export function renderHelp(app: HTMLElement, o: { redirect: string; back: string
         <ul>
           <li><strong>The sample, added before.</strong> It recognises the sample’s objects by name. Objects you renamed are skipped; if the sample was added more than once, every copy is updated (up to 1,000 objects in one go).</li>
           <li><strong>People with an account here.</strong> An admin invites them in Unify Management. Service and import accounts are left out. Any role can read the list, so you don’t need to be an admin.</li>
-          <li><strong>Owner attributes.</strong> Text attributes whose name contains <em>owner</em>, <em>responsible</em>, <em>contact</em>, <em>steward</em>, <em>person</em> or <em>verified by</em>, in a category you may edit. The APM attribute set has them; check the environment’s attribute model if APM Seed finds none.</li>
+          <li><strong>Owner attributes.</strong> Text attributes whose name contains <em>owner</em>, <em>responsible</em>, <em>contact</em>, <em>steward</em>, <em>person</em> or <em>verified by</em>, in any category, built-in ones included. The APM attribute set has them; check the environment’s attribute model if APM Seed finds none.</li>
           <li><strong>An account allowed to edit the model</strong>, as for adding the sample.</li>
         </ul>
         <p class="muted small">Owners are stored as names in text attributes, as when the sample is added: they show who owns what, but aren’t linked to the user accounts themselves.</p>
@@ -101,10 +121,11 @@ export function renderHelp(app: HTMLElement, o: { redirect: string; back: string
       <article class="panel" id="privacy">
         <h2>What APM Seed writes</h2>
         <ul>
-          <li><strong>Only new things when adding the sample.</strong> It creates applications, technologies and capabilities, sets attribute values on the ones it just created, and links them. It never changes, hides or deletes anything that was there before.</li>
+          <li><strong>Only new things when adding the sample.</strong> It creates applications, technologies and capabilities, sets attribute values on the ones it just created, and links them. It never changes, hides or deletes anything that was there before, unless you choose to delete an earlier sample first.</li>
+          <li><strong>Deletes, only when you ask.</strong> <em>Delete the earlier sample first</em> deletes the objects with the sample’s names, with their relations, before adding the sample, and only after you confirm the exact number (see <a href="#start-over">Starting over</a>).</li>
           <li><strong>Owner fields, when you update owners.</strong> That separate action changes existing objects, but only the owner fields of objects with the sample’s names, and only after its own review (see <a href="#owners">Updating owners later</a>).</li>
           <li><strong>It checks first.</strong> Before writing, it counts what the environment holds and looks for sample names that exist already. If there is any data, you must confirm that the sample is added alongside it.</li>
-          <li><strong>It can’t undo a run.</strong> Running it twice adds the sample twice. To remove the sample, delete it in Unify.</li>
+          <li><strong>It can’t undo a run.</strong> Running it twice adds the sample twice, unless you tick <em>Delete the earlier sample first</em>.</li>
           <li><strong>It follows your attribute model.</strong> Values are generated for the attributes this environment defines (lifecycle, criticality, cost, dates, owners and so on), built-in categories included. If there’s nothing it knows how to fill, the review says so before anything is written.</li>
           <li><strong>Owners.</strong> Sample names by default. With <em>Use the people in this environment</em>, it reads the names of the people who have an account here and uses those.</li>
           <li><strong>In your browser.</strong> Nothing is sent anywhere but your own Unify, and APM Seed keeps nothing except your connection settings and choices, in your browser.</li>

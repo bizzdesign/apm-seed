@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_OPTIONS, buildPlan } from './plan';
-import { OBJECTS_PER_CALL, RELATIONS_PER_CALL, SeedError, runPlan } from './run';
+import { DELETES_PER_CALL, OBJECTS_PER_CALL, RELATIONS_PER_CALL, SeedError, runPlan } from './run';
 import { type Progress, type Target } from './types';
 import { mulberry32 } from './values';
 
@@ -31,6 +31,7 @@ function fake(failOn?: string) {
     createObjects: write('objects'),
     updateObjects: write('updates'),
     createRelations: write('relations'),
+    deleteObjects: write('deletes'),
   };
   return { target, calls };
 }
@@ -46,6 +47,24 @@ describe('runPlan', () => {
     expect(Math.max(...calls.filter((c) => c.op === 'relations').map((c) => c.size))).toBeLessThanOrEqual(RELATIONS_PER_CALL);
     expect(calls.reduce((s, c) => s + c.size, 0)).toBe(plan.writes);
     expect(seen.at(-1)).toEqual({ done: plan.writes, total: plan.writes, step: 'Done' });
+  });
+
+  it('deletes an earlier sample first, and adds nothing until that has finished', async () => {
+    const { target, calls } = fake();
+    const deletes = Array.from({ length: 250 }, (_, k) => `old-${k}`);
+    const seen: Progress[] = [];
+    await runPlan(target, { ...plan, deletes }, (p) => seen.push(p));
+    const order = calls.map((c) => c.op).filter((op, k, a) => a[k - 1] !== op);
+    expect(order).toEqual(['deletes', 'objects', 'updates', 'relations']);
+    expect(calls.filter((c) => c.op === 'deletes').map((c) => c.size)).toEqual([DELETES_PER_CALL, DELETES_PER_CALL, 50]);
+    expect(seen.at(-1)).toEqual({ done: 250 + plan.writes, total: 250 + plan.writes, step: 'Done' });
+  });
+
+  it('adds nothing when deleting fails', async () => {
+    const { target, calls } = fake('deletes');
+    const error = await runPlan(target, { ...plan, deletes: ['old-1'] }, () => {}).catch((e: unknown) => e);
+    expect((error as SeedError).written).toBe(0);
+    expect(calls).toEqual([]);
   });
 
   it('stops at the first failure and says how much was written', async () => {

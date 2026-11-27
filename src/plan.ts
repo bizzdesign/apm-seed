@@ -39,6 +39,8 @@ export interface Plan {
   valuesAsked: boolean;
   /** Every write the run makes: objects, attribute updates and relations. */
   writes: number;
+  /** Objects to delete before any of that: an earlier sample, when the person chose to (src/clear.ts). */
+  deletes?: string[];
 }
 
 export interface PlanInput {

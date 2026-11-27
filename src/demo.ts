@@ -67,9 +67,10 @@ const OLD_OWNERS = ['Sarah Chen', 'Marcus Webb', 'Priya Sharma'];
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export function demoTarget(empty: boolean): Target {
-  const names: Record<SeedType, string[]> = empty
+  const start: Record<SeedType, string[]> = empty
     ? { 'BDCore.Application': [], 'BDCore.SoftwareTechnology': [], 'BDCore.Capability': [] }
     : { 'BDCore.Application': [...EXISTING['BDCore.Application'], ...Array.from({ length: 36 }, (_, i) => `Line-of-business app ${i + 1}`)], 'BDCore.SoftwareTechnology': [...EXISTING['BDCore.SoftwareTechnology'], 'Kotlin', 'Elasticsearch'], 'BDCore.Capability': [...EXISTING['BDCore.Capability'], 'Customer Management', 'Product Development'] };
+  const items = Object.fromEntries(SEED_TYPES.map((t) => [t, start[t].map((name, i) => ({ id: `demo-${t}-${i}`, name }))])) as Record<SeedType, { id: string; name: string }[]>;
   const otherObjects = empty ? 0 : 118;
   let relations = empty ? 0 : 236;
 
@@ -79,10 +80,10 @@ export function demoTarget(empty: boolean): Target {
 
     async inventory(wanted) {
       await pause(500);
-      const counts = Object.fromEntries(SEED_TYPES.map((t) => [t, names[t].length])) as Record<SeedType, number>;
+      const counts = Object.fromEntries(SEED_TYPES.map((t) => [t, items[t].length])) as Record<SeedType, number>;
       const clashes = Object.fromEntries(
         SEED_TYPES.map((t) => {
-          const hits = wanted[t].filter((n) => names[t].includes(n));
+          const hits = items[t].map((o) => o.name).filter((n) => wanted[t].includes(n));
           return [t, { count: hits.length, examples: hits.slice(0, 8) }];
         }),
       ) as Record<SeedType, { count: number; examples: string[] }>;
@@ -100,19 +101,19 @@ export function demoTarget(empty: boolean): Target {
     async objectsNamed(type, wanted, categoryIds) {
       await pause(300);
       const out: ExistingObject[] = [];
-      names[type].forEach((name, i) => {
+      items[type].forEach(({ id, name }, i) => {
         if (!wanted.includes(name)) return;
         const owner = { id: type === 'BDCore.Application' ? 'owner' : 'tech-owner', type: 'string', value: OLD_OWNERS[i % OLD_OWNERS.length] };
         const other = type === 'BDCore.Application' ? [{ id: 'criticality', type: 'enum', value: `bc${i % 4}` }] : [];
         const category = type === 'BDCore.Application' ? 'apm-business' : 'tech-lifecycle';
-        out.push({ id: `demo-${type}-${i}`, type, name, attributes: categoryIds.includes(category) ? [{ id: category, values: [owner, ...other] }] : [] });
+        out.push({ id, type, name, attributes: categoryIds.includes(category) ? [{ id: category, values: [owner, ...other] }] : [] });
       });
       return out;
     },
 
     async createObjects(objects: NewObject[]) {
       await pause(60);
-      for (const o of objects) names[o.type].push(o.name);
+      for (const o of objects) items[o.type].push({ id: o.id, name: o.name });
     },
 
     async updateObjects(_updates: AttributeUpdate[]) {
@@ -122,6 +123,14 @@ export function demoTarget(empty: boolean): Target {
     async createRelations(list: NewRelation[]) {
       await pause(40);
       relations += list.length;
+    },
+
+    async deleteObjects(ids: string[]) {
+      await pause(80);
+      const gone = new Set(ids);
+      for (const t of SEED_TYPES) items[t] = items[t].filter((o) => !gone.has(o.id));
+      // Their relations go with them; the demo only keeps a count, so it takes about three per object.
+      relations = Math.max(0, relations - ids.length * 3);
     },
   };
 }

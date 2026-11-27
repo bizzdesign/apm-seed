@@ -1,5 +1,5 @@
 import { CAPABILITY_TREE, DATASET, flatten } from './plan';
-import { n } from './review';
+import { andList, n } from './review';
 import { type AttributeUpdate, type CategoryDef, type ExistingObject, SEED_TYPES, type SeedType, TYPE_LABEL } from './types';
 import { type Rng, isPersonAttr } from './values';
 
@@ -115,13 +115,12 @@ export function planOwners(input: {
 export function ownerReview(plan: OwnerPlan): { headline: string; changes: string[]; people: string } {
   const total = SEED_TYPES.reduce((s, t) => s + plan.objects[t], 0);
   const parts = SEED_TYPES.filter((t) => plan.objects[t]).map((t) => `${n(plan.objects[t])} ${plan.objects[t] === 1 ? TYPE_LABEL[t].one : TYPE_LABEL[t].many}`);
-  const list = (items: string[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`);
   const shown = plan.people.slice(0, 6);
   return {
     headline: `Replace the owners on ${n(total)} ${total === 1 ? 'object' : 'objects'}`,
     changes: [
-      `${list(parts)} with the sample’s names${plan.copies ? `, including ${n(plan.copies)} ${plan.copies === 1 ? 'copy' : 'copies'} from adding the sample more than once` : ''}`,
-      `${n(plan.fields)} owner ${plan.fields === 1 ? 'field' : 'fields'}: ${list(plan.fieldNames.map((f) => `“${f}”`))}`,
+      `${andList(parts)} with the sample’s names${plan.copies ? `, including ${n(plan.copies)} ${plan.copies === 1 ? 'copy' : 'copies'} from adding the sample more than once` : ''}`,
+      `${n(plan.fields)} owner ${plan.fields === 1 ? 'field' : 'fields'}: ${andList(plan.fieldNames.map((f) => `“${f}”`))}`,
     ],
     people: `Shared out evenly among the ${n(plan.people.length)} ${plan.people.length === 1 ? 'person' : 'people'} with an account here: ${shown.join(', ')}${plan.people.length > shown.length ? `, and ${n(plan.people.length - shown.length)} more` : ''}.`,
   };

@@ -5,11 +5,12 @@
     "team": "Unify frontend",
     "contact": "m.peters@bizzdesign.com"
   },
-  "purpose": "Fill an APM environment with a realistic sample portfolio (applications, technologies, attributes, owners, capabilities and links), after checking what it holds already and asking. Runs in the browser against the customer's own tenant.",
+  "purpose": "Fill an APM environment with a sample portfolio (applications, technologies, attributes, owners, capabilities, links) after checking what it holds and asking; can first delete an earlier copy of the sample (objects with its names only), confirmed separately. Runs in the browser on your tenant.",
   "tier": "certified",
-  "capabilities": ["read", "write"],
+  "capabilities": ["read", "write", "delete"],
   "limits": {
-    "write": { "perCall": 50, "perAction": 1000, "confirmAbove": 0 }
+    "write": { "perCall": 50, "perAction": 1000, "confirmAbove": 0 },
+    "delete": { "perCall": 100, "perAction": 500 }
   },
   "externalHosts": ["*.unify.cloud", "*.bizzdesign.dev"],
   "source": {

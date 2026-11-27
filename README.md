@@ -22,7 +22,26 @@ Pressing **Check environment** reads, without writing:
 
 It then shows a review: what's there now, the names that will appear twice, and exactly what will be added (a full run is about 940 changes). Nothing is written until you press **Add the sample**. When the environment contains any data at all, the review says so in red and the button stays disabled until you tick that you understand the sample is added alongside it.
 
-Adding the sample only ever creates new objects and relations, and sets attributes on objects it created in the same run. It never changes, hides or deletes anything that was there. It also can't undo a run: running twice adds the sample twice.
+Adding the sample only ever creates new objects and relations, and sets attributes on objects it created in the same run. It never changes, hides or deletes anything that was there, unless you choose to delete an earlier sample first (below). Without that, running twice adds the sample twice.
+
+## Starting over: delete the earlier sample first
+
+When the sample was added before (a run that stopped halfway, or an older version), the review offers **Delete the earlier sample first**, so the run replaces it instead of adding a second copy.
+
+**What it does**
+
+1. At **Check environment**, also reads every application, technology and capability whose name is one of the sample's (all of the sample's names, whatever this run adds), copies included.
+2. In the review, offers the option with the count per type. Ticking it changes the review: the intro says what is deleted, the names-that-appear-twice warning goes away, the confirmation reads *I understand N objects are deleted permanently before the sample is added*, and must be ticked again, and the button becomes **Delete N objects and add the sample**.
+3. Deletes those objects first, 100 per call. Deleting an object also deletes its relations, attribute values and its places in views. Only once every delete has finished does it create the new sample; if deleting fails, nothing new is added and checking again picks up what's left.
+4. Leaves everything else alone: objects with other names, other element types, and the views themselves.
+
+**What it needs**
+
+- **Objects with the sample's names.** Recognition is by name only, so an object someone made with one of those names (e.g. *Human Resources*) is deleted too. The review shows the counts; check them before ticking.
+- **At most 500 of them** (the certified tier's deletes per click). Above that the option isn't offered; remove some in Unify and check again.
+- **An account allowed to delete in the model**, as well as create in it.
+
+Deleting can't be undone.
 
 ## Updating owners later
 
@@ -50,7 +69,7 @@ Owners are stored as names in text attributes, as when the sample is added; they
 
 The same as Rewind. An admin adds APM Seed once: an **Authorization code** app client in Unify Management › App clients, with the published address as redirect and sign-out URL, whose client ID they share. Everyone else types their Unify address, pastes the client ID and signs in. The in-app help page (`#help`) has the steps and shows the exact redirect URL.
 
-The account you sign in with must be allowed to create elements and relations.
+The account you sign in with must be allowed to create elements and relations, and to delete elements if you delete an earlier sample first.
 
 ## Try it without signing in
 
@@ -69,7 +88,7 @@ The site holds no secrets and loads nothing from third parties (Inter is bundled
 
 ## Quality gates
 
-`app.json` asks for the **certified** tier with `read` and `write`: a full run is up to 1,000 writes in one confirmed click, above the shared tier's 500, and an owner update is one write per sample object (at most 1,000). All reads and writes are in `src/seed.ts`. Run the gates with `node ../sdk-app-gates/bin/sdk-gates.js .`.
+`app.json` asks for the **certified** tier with `read`, `write` and `delete`: a full run is up to 1,000 writes in one confirmed click, above the shared tier's 500; an owner update is one write per sample object (at most 1,000); and deleting an earlier sample first is up to 500 deletes in that same confirmed click, 100 per call. All reads and writes are in `src/seed.ts`. Run the gates with `node ../sdk-app-gates/bin/sdk-gates.js .`.
 
 ## Run it
 
