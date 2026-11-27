@@ -48,7 +48,7 @@ Owners are stored as names in text attributes, as when the sample is added; they
 
 ## Connecting
 
-The same as Rewind. An admin adds APM Seed once: an **Authorization code** app client in Unify Management › App clients, with the published address as redirect and sign-out URL, whose client ID they share (or the address under Configuration › MCP Server Callbacks, and no client ID). Everyone else types their Unify address, pastes the client ID and signs in. The in-app help page (`#help`) has the steps and shows the exact redirect URL.
+The same as Rewind. An admin adds APM Seed once: an **Authorization code** app client in Unify Management › App clients, with the published address as redirect and sign-out URL, whose client ID they share. Everyone else types their Unify address, pastes the client ID and signs in. The in-app help page (`#help`) has the steps and shows the exact redirect URL.
 
 The account you sign in with must be allowed to create elements and relations.
 

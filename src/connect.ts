@@ -77,8 +77,8 @@ export function renderConnect(app: HTMLElement, o: ConnectOptions): void {
           </li>
           <li>
             <label for="appClientId">App client ID from your admin</label>
-            <p class="hint">Your Unify admin creates it once under Unify Management › App clients. Leave it empty if your admin added APM Seed under MCP Server Callbacks instead.</p>
-            <input id="appClientId" name="appClientId" autocomplete="off" spellcheck="false" placeholder="26 letters and digits (optional)" />
+            <p class="hint">Your Unify admin creates it once under Unify Management › App clients and shares it.</p>
+            <input id="appClientId" name="appClientId" autocomplete="off" spellcheck="false" placeholder="26 letters and digits" />
           </li>
           <li>
             <label for="name">Name this connection</label>
@@ -96,8 +96,6 @@ export function renderConnect(app: HTMLElement, o: ConnectOptions): void {
           <input id="cognitoDomain" name="cognitoDomain" placeholder="…auth.eu-central-1.amazoncognito.com" />
           <label for="userPoolId">User pool ID <span class="muted">(cognitoUserPoolId · UserPool ID)</span></label>
           <input id="userPoolId" name="userPoolId" placeholder="eu-central-1_AbC123dEf" />
-          <label for="clientId">Default app client ID <span class="muted">(cognitoClientId · Default App Client ID; used when step 2 is empty)</span></label>
-          <input id="clientId" name="clientId" autocomplete="off" spellcheck="false" placeholder="26 letters and digits" />
         </details>
         <ul class="problems bad" role="alert"></ul>
         <div class="row"><button class="primary big" type="submit">Save and sign in</button></div>
@@ -124,7 +122,6 @@ export function renderConnect(app: HTMLElement, o: ConnectOptions): void {
       ['graphqlUrl', v.appSyncUrl, 'GraphQL URL'],
       ['cognitoDomain', v.cognitoDomain, 'sign-in domain'],
       ['userPoolId', v.cognitoUserPoolId, 'user pool ID'],
-      ['clientId', v.cognitoClientId, 'app client ID'],
     ];
     for (const [name, value] of got) if (value) field(name).value = value;
     const missing = got.filter(([, value]) => !value).map(([, , label]) => label);
@@ -183,7 +180,7 @@ export function renderConnect(app: HTMLElement, o: ConnectOptions): void {
   field('envjs').addEventListener('input', () => {
     if (!field('envjs').value.trim()) return;
     const v = parseEnvJs(field('envjs').value);
-    if (!v.appSyncUrl && !v.cognitoDomain && !v.cognitoUserPoolId && !v.cognitoClientId) {
+    if (!v.appSyncUrl && !v.cognitoDomain && !v.cognitoUserPoolId) {
       found.innerHTML = '<span class="bad">That doesn’t look like the connection details. Paste the whole page that opened, or fill in the fields.</span>';
       return;
     }
@@ -200,14 +197,14 @@ export function renderConnect(app: HTMLElement, o: ConnectOptions): void {
       graphqlUrl: field('graphqlUrl').value,
       cognitoDomain: field('cognitoDomain').value,
       userPoolId: field('userPoolId').value,
-      // The admin's own app client wins; Unify's default client is the fallback (MCP Server Callbacks route).
-      clientId: field('appClientId').value.trim() || field('clientId').value,
+      // The admin's Authorization code app client for APM Seed.
+      clientId: field('appClientId').value.trim(),
     };
     const list = problems(draft);
     const box = app.querySelector<HTMLElement>('.problems')!;
     box.innerHTML = list.map((p) => `<li>${esc(p)}</li>`).join('');
     if (list.length) {
-      if (list.some((p) => /GraphQL|sign-in domain|user pool/.test(p)) || (list.some((p) => /app client/.test(p)) && !field('appClientId').value.trim())) values.open = true;
+      if (list.some((p) => /GraphQL|sign-in domain|user pool/.test(p))) values.open = true;
       return;
     }
     o.use(saveConnection(draft));
