@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "apm-seed", "runtimeExecutable": "npx", "runtimeArgs": ["vite", "--port", "4208", "--strictPort"], "port": 4208 },
+    { "name": "apm-seed-signin", "runtimeExecutable": "npx", "runtimeArgs": ["vite", "--port", "4200", "--strictPort"], "port": 4200 }
+  ]
+}

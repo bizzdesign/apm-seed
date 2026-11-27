@@ -1,0 +1,79 @@
+[
+  { "name": "Finance & Accounting", "description": "Financial management value chain.", "children": [
+    { "name": "Enterprise Resource Planning", "description": "Core ERP and general ledger backbone.", "appMatch": "s\\/4hana|oracle financials|netsuite|epicor erp" },
+    { "name": "Financial Planning & Analysis", "description": "Budgeting, forecasting and management reporting.", "appMatch": "anaplan|sap analytics cloud" },
+    { "name": "Accounting & Financial Close", "description": "Reconciliation, close and statutory reporting.", "appMatch": "blackline|floqast|workiva" },
+    { "name": "Billing & Revenue Management", "description": "Invoicing, subscription billing and payments.", "appMatch": "billing|zuora|stripe" },
+    { "name": "Tax & Treasury", "description": "Tax determination and treasury operations.", "appMatch": "vertex|kyriba" },
+    { "name": "Travel & Expense", "description": "Travel booking and expense capture.", "appMatch": "concur" }
+  ] },
+  { "name": "Human Resources", "description": "Workforce lifecycle: hire to retire.", "children": [
+    { "name": "Core HR & Payroll", "description": "Employee records and global payroll.", "appMatch": "workday hcm|deel" },
+    { "name": "Workforce Management", "description": "Time, attendance and scheduling.", "appMatch": "kronos" },
+    { "name": "Talent Acquisition", "description": "Sourcing, recruiting and onboarding.", "appMatch": "greenhouse" },
+    { "name": "Learning & Development", "description": "Training delivery and certification.", "appMatch": "cornerstone|absorb" },
+    { "name": "Performance & Engagement", "description": "Goals, reviews and engagement.", "appMatch": "betterworks|lattice|leapsome" },
+    { "name": "Compensation & Benefits", "description": "Compensation planning and benchmarking.", "appMatch": "mercer" }
+  ] },
+  { "name": "Sales & Marketing", "description": "Demand generation through to order.", "children": [
+    { "name": "Customer Relationship Management", "description": "Lead-to-cash pipeline and sales enablement.", "appMatch": "salesforce crm|seismic" },
+    { "name": "Marketing Automation", "description": "Campaign management and nurture.", "appMatch": "hubspot|marketing cloud" },
+    { "name": "Digital Commerce", "description": "Online storefront and commerce.", "appMatch": "shopify" },
+    { "name": "Customer Experience & Voice", "description": "Experience measurement programmes.", "appMatch": "medallia" },
+    { "name": "Product Analytics", "description": "Product usage analytics.", "appMatch": "amplitude|pendo" }
+  ] },
+  { "name": "Customer Service & Support", "description": "Post-sale service and success.", "children": [
+    { "name": "Case & Ticket Management", "description": "Support case intake and resolution.", "appMatch": "zendesk|pega customer service" },
+    { "name": "Customer Success", "description": "Adoption, retention and account health.", "appMatch": "gainsight" },
+    { "name": "Customer Messaging", "description": "Conversational messaging.", "appMatch": "intercom|twilio" },
+    { "name": "Contact Centre", "description": "Omnichannel contact centre.", "appMatch": "genesys|verint" },
+    { "name": "Remote Support", "description": "Remote assistance.", "appMatch": "teamviewer" },
+    { "name": "Self-Service Portal", "description": "Customer self-service.", "appMatch": "customer portal" }
+  ] },
+  { "name": "Supply Chain & Operations", "description": "Source to deliver.", "children": [
+    { "name": "Procurement & Sourcing", "description": "Sourcing and purchasing.", "appMatch": "coupa|ariba|fieldglass" },
+    { "name": "Warehouse & Logistics", "description": "Warehouse management and logistics.", "appMatch": "blue yonder|wms" },
+    { "name": "Supply & Demand Planning", "description": "Integrated planning.", "appMatch": "kinaxis" },
+    { "name": "Quality Management", "description": "Quality and validation.", "appMatch": "veeva|qms" },
+    { "name": "Master Data Management", "description": "Governance of master data.", "appMatch": "informatica|mdm" },
+    { "name": "Manufacturing", "description": "Production planning and execution.", "appMatch": "epicor erp manufacturing" }
+  ] },
+  { "name": "IT & Platform Services", "description": "Run and change the estate.", "children": [
+    { "name": "IT Service Management", "description": "Incident, change and request management.", "appMatch": "servicenow|solarwinds" },
+    { "name": "Observability & Monitoring", "description": "App and infra monitoring.", "appMatch": "datadog|dynatrace|sentry|nexthink" },
+    { "name": "Incident Management", "description": "On-call and major-incident response.", "appMatch": "pagerduty" },
+    { "name": "Software Development", "description": "Source control, planning and release.", "appMatch": "github|jira|postman|sonarqube|launchdarkly", "techMatch": "^java$|\\.net|c#|angular|react" },
+    { "name": "Integration Platform", "description": "API, event and data integration.", "appMatch": "mulesoft|workato|fivetran", "techMatch": "kafka|anypoint" },
+    { "name": "Cloud Infrastructure", "description": "Cloud compute, edge and IaC.", "appMatch": "aws cloud|azure cloud|terraform|cloudflare", "techMatch": "kubernetes" },
+    { "name": "Network Management", "description": "Network provisioning and monitoring.", "appMatch": "meraki" }
+  ] },
+  { "name": "Data & Analytics", "description": "Turn data into insight.", "children": [
+    { "name": "Data Warehouse & Lake", "description": "Cloud data warehousing.", "appMatch": "snowflake|azure data", "techMatch": "postgresql|oracle database|sql server" },
+    { "name": "Business Intelligence", "description": "Dashboards and reporting.", "appMatch": "tableau|looker|cognos" },
+    { "name": "Data Transformation & Integration", "description": "ELT and modelling.", "appMatch": "\\bdbt\\b|fivetran" },
+    { "name": "Process Mining", "description": "Process discovery and intelligence.", "appMatch": "celonis|signavio" },
+    { "name": "AI & Forecasting", "description": "ML models and forecasting.", "appMatch": "ai forecasting" },
+    { "name": "Document Processing", "description": "Document capture and OCR.", "appMatch": "brainware|ocr" }
+  ] },
+  { "name": "Security & Risk", "description": "Protect the enterprise.", "children": [
+    { "name": "Identity & Access Management", "description": "Authentication, SSO and MFA.", "appMatch": "okta" },
+    { "name": "Endpoint & Threat Protection", "description": "Endpoint detection and response.", "appMatch": "crowdstrike" },
+    { "name": "Security Monitoring", "description": "SIEM and security operations.", "appMatch": "splunk" },
+    { "name": "Vulnerability Management", "description": "Vulnerability and app-sec testing.", "appMatch": "qualys|snyk" },
+    { "name": "Network & Email Security", "description": "Zero-trust and email security.", "appMatch": "proofpoint|zscaler" }
+  ] },
+  { "name": "Legal, Risk & Compliance", "description": "Govern and comply.", "children": [
+    { "name": "Governance, Risk & Compliance", "description": "Risk, controls and privacy.", "appMatch": "archer|onetrust" },
+    { "name": "Contract Lifecycle Management", "description": "Contract authoring and e-signature.", "appMatch": "ironclad|legito|docusign" },
+    { "name": "eDiscovery", "description": "Legal hold and discovery.", "appMatch": "relativity" },
+    { "name": "Regulatory Reporting", "description": "Statutory and ESG reporting.", "appMatch": "workiva" }
+  ] },
+  { "name": "Collaboration & Productivity", "description": "Everyday work.", "children": [
+    { "name": "Communication & Meetings", "description": "Messaging and meetings.", "appMatch": "slack|zoom|microsoft 365" },
+    { "name": "Document & Knowledge Management", "description": "Documents and knowledge bases.", "appMatch": "sharepoint|confluence|notion|contentful" },
+    { "name": "Work & Project Management", "description": "Project and work management.", "appMatch": "asana|smartsheet|monday|miro|lucidchart" },
+    { "name": "Design & Product", "description": "Product design and roadmapping.", "appMatch": "figma|productboard" },
+    { "name": "Video & Media", "description": "Enterprise video.", "appMatch": "limelight|vimeo" },
+    { "name": "Corporate Services", "description": "Corporate giving and facilities.", "appMatch": "benevity|covetrus" }
+  ] }
+]

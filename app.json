@@ -1,0 +1,38 @@
+{
+  "$schema": "../sdk-app-gates/schema/app-manifest.schema.json",
+  "name": "apm-seed",
+  "owner": {
+    "team": "Unify frontend",
+    "contact": "m.peters@bizzdesign.com"
+  },
+  "purpose": "Fill an APM environment with a realistic sample portfolio (applications, technologies, attributes, owners, capabilities and links), after checking what it holds already and asking. Runs in the browser against the customer's own tenant.",
+  "tier": "certified",
+  "capabilities": ["read", "write"],
+  "limits": {
+    "write": { "perCall": 50, "perAction": 1000, "confirmAbove": 0 }
+  },
+  "externalHosts": ["*.unify.cloud", "*.bizzdesign.dev"],
+  "source": {
+    "include": ["src"],
+    "dataAccess": ["src/seed.ts"]
+  },
+  "explore": {
+    "env": {
+      "VITE_UNIFY_GRAPHQL_URL": "https://gates.invalid/graphql",
+      "VITE_COGNITO_DOMAIN": "gates.invalid",
+      "VITE_COGNITO_USER_POOL_ID": "eu-west-1_Gates",
+      "VITE_COGNITO_CLIENT_ID": "gatesgatesgatesgatesgates1"
+    },
+    "maxClicks": 150,
+    "journeys": [
+      {
+        "name": "Check, review and add the whole sample",
+        "steps": [
+          { "click": "role=button[name=\"Check environment\"]", "wait": 1500 },
+          { "check": "[data-ack]" },
+          { "click": "role=button[name=\"Add the sample\"]", "wait": 3000 }
+        ]
+      }
+    ]
+  }
+}

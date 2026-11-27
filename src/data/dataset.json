@@ -1,0 +1,542 @@
+{
+  "apps": [
+    {
+      "name": "SAP S/4HANA ERP",
+      "description": "Core enterprise resource planning system covering finance, procurement, manufacturing and supply chain across all business units."
+    },
+    {
+      "name": "Oracle Financials Cloud",
+      "description": "Cloud-based financial management covering general ledger, accounts payable, accounts receivable and fixed assets for the EMEA region."
+    },
+    {
+      "name": "Concur Travel & Expense",
+      "description": "Cloud-based travel booking and expense management solution used by all employees for business travel approvals and reimbursements."
+    },
+    {
+      "name": "Legacy Billing System",
+      "description": "On-premise billing and invoicing system originally developed in-house in 2004. Handles B2B invoice generation for the DACH region."
+    },
+    {
+      "name": "Kyriba Treasury Management",
+      "description": "Cloud treasury and liquidity management platform for cash positioning, bank connectivity and FX hedging across 14 currencies."
+    },
+    {
+      "name": "BlackLine Account Reconciliation",
+      "description": "Automated financial close and account reconciliation platform reducing month-end close from 12 days to 5 days."
+    },
+    {
+      "name": "Vertex Tax Engine",
+      "description": "Automated indirect tax calculation and compliance platform integrated with SAP and Oracle for real-time tax determination on all transactions."
+    },
+    {
+      "name": "Anaplan Financial Planning",
+      "description": "Connected planning platform used by FP&A for annual budgeting, rolling forecasts, scenario modelling and headcount planning."
+    },
+    {
+      "name": "Workday HCM",
+      "description": "Human capital management suite covering HR, payroll, talent acquisition, learning and workforce planning for 3,500 employees globally."
+    },
+    {
+      "name": "Kronos Workforce Central",
+      "description": "Time and attendance, scheduling and absence management for factory floor and field service workers. Pending migration to UKG Pro."
+    },
+    {
+      "name": "Cornerstone OnDemand LMS",
+      "description": "Learning management system delivering compliance training, skills development and onboarding programmes to all 3,500 employees."
+    },
+    {
+      "name": "Greenhouse Recruiting",
+      "description": "Structured hiring platform managing job requisitions, interview pipelines and offer approvals for all open positions globally."
+    },
+    {
+      "name": "Betterworks Performance",
+      "description": "Continuous performance management platform for OKR setting, check-ins, 360 feedback and annual review cycles."
+    },
+    {
+      "name": "Mercer Compensation Benchmarking",
+      "description": "Market data and compensation benchmarking tool used by HR compensation team for salary banding and annual pay review."
+    },
+    {
+      "name": "Salesforce CRM",
+      "description": "Customer relationship management platform used by sales, marketing and customer success teams to manage accounts, opportunities and support cases."
+    },
+    {
+      "name": "Pega Customer Service",
+      "description": "Customer service desktop and case management platform used by 350 contact-centre agents for first-line and escalated support."
+    },
+    {
+      "name": "Next-Gen Customer Portal",
+      "description": "Planned self-service web portal allowing customers to manage orders, invoices, support tickets and product subscriptions without agent involvement."
+    },
+    {
+      "name": "HubSpot Marketing Hub",
+      "description": "Inbound marketing automation platform managing email campaigns, landing pages, SEO content and lead nurturing workflows."
+    },
+    {
+      "name": "Seismic Sales Enablement",
+      "description": "Content management and sales enablement platform giving reps instant access to approved pitch decks, case studies and product sheets."
+    },
+    {
+      "name": "Medallia Customer Experience",
+      "description": "Voice-of-customer platform capturing and analysing feedback across NPS surveys, support interactions and digital touchpoints."
+    },
+    {
+      "name": "Shopify B2B Commerce",
+      "description": "E-commerce platform for B2B online ordering, customer-specific pricing, bulk order management and account-level catalogues."
+    },
+    {
+      "name": "Coupa Procurement",
+      "description": "Cloud spend management and procurement platform managing purchase orders, supplier contracts and tail spend across all business units."
+    },
+    {
+      "name": "Ariba Supply Chain",
+      "description": "SAP Ariba module managing supply chain collaboration, supplier onboarding and direct material sourcing for the manufacturing division."
+    },
+    {
+      "name": "Veeva Vault QMS",
+      "description": "Quality management system for document control, audits, CAPA and training records in the regulated manufacturing environment."
+    },
+    {
+      "name": "Informatica MDM",
+      "description": "Master data management platform consolidating customer, product and supplier golden records across all source systems."
+    },
+    {
+      "name": "Blue Yonder WMS",
+      "description": "Warehouse management system controlling inventory movements, slotting, pick-pack-ship processes and carrier integration at 4 distribution centres."
+    },
+    {
+      "name": "Kinaxis RapidResponse",
+      "description": "Supply chain planning platform for demand sensing, capacity planning and S&OP across all product families."
+    },
+    {
+      "name": "Epicor ERP Manufacturing",
+      "description": "Manufacturing execution and shop-floor control system integrated with SAP for production order management and quality reporting."
+    },
+    {
+      "name": "TeamViewer Remote Support",
+      "description": "Remote access and support platform used by IT helpdesk and field service engineers to troubleshoot equipment and industrial systems."
+    },
+    {
+      "name": "ServiceNow ITSM",
+      "description": "IT service management platform handling incident, change, problem and asset management for the global IT operations team."
+    },
+    {
+      "name": "Microsoft SharePoint",
+      "description": "Intranet, document management and collaboration portal used enterprise-wide for knowledge sharing, project sites and policy documentation."
+    },
+    {
+      "name": "MuleSoft Integration Platform",
+      "description": "API-led integration platform connecting SAP, Salesforce, Workday and 30+ other enterprise systems via managed APIs and event streams."
+    },
+    {
+      "name": "Microsoft 365",
+      "description": "Productivity suite providing email, Teams, Word, Excel, PowerPoint and OneDrive to all 3,500 employees globally."
+    },
+    {
+      "name": "Jira Software",
+      "description": "Agile project management and issue tracking platform used by all engineering and IT teams for sprint planning and bug tracking."
+    },
+    {
+      "name": "Confluence Knowledge Base",
+      "description": "Team wiki and documentation platform for IT and product teams. Integrated with Jira for linked requirements and decisions."
+    },
+    {
+      "name": "GitHub Enterprise",
+      "description": "Source code management, CI/CD pipelines and DevSecOps platform for all software engineering teams."
+    },
+    {
+      "name": "Datadog Observability",
+      "description": "Full-stack observability platform monitoring infrastructure, APM traces, logs and synthetic tests across all cloud and on-premise workloads."
+    },
+    {
+      "name": "PagerDuty Incident Management",
+      "description": "On-call scheduling and incident orchestration platform routing alerts to the right engineers and driving mean-time-to-resolution down."
+    },
+    {
+      "name": "Cisco Meraki Network Management",
+      "description": "Cloud-managed network operations platform for Wi-Fi, switching, SD-WAN and security appliances across 12 office locations."
+    },
+    {
+      "name": "Nexthink Employee Experience",
+      "description": "Digital employee experience platform providing real-time endpoint telemetry, crash analytics and self-healing automation for the IT helpdesk."
+    },
+    {
+      "name": "SolarWinds ITSM Legacy",
+      "description": "Legacy IT service management system being decommissioned as ServiceNow expands to cover all service management workflows."
+    },
+    {
+      "name": "Tableau Analytics",
+      "description": "Business intelligence and data visualisation platform providing self-service analytics dashboards to finance, operations and executive teams."
+    },
+    {
+      "name": "Azure Data Platform",
+      "description": "Cloud data lakehouse built on Azure Synapse, Data Factory and Databricks providing unified analytics, ML pipelines and reporting foundations."
+    },
+    {
+      "name": "AI Forecasting Platform",
+      "description": "Planned machine-learning demand forecasting service to replace spreadsheet-based monthly planning with daily automated predictions."
+    },
+    {
+      "name": "IBM Cognos Reporting",
+      "description": "Legacy enterprise reporting suite generating monthly management packs and regulatory reports. Being superseded by Tableau and Azure."
+    },
+    {
+      "name": "Snowflake Data Cloud",
+      "description": "Cloud data warehouse serving as the centralised analytical data store for all business-facing data products and data science workloads."
+    },
+    {
+      "name": "Looker Business Intelligence",
+      "description": "Embedded analytics platform powering operational dashboards for customer-facing and internal data products built on Snowflake."
+    },
+    {
+      "name": "dbt Cloud Data Transformation",
+      "description": "Data transformation platform orchestrating SQL-based transformation models in Snowflake and handling CI/CD for all data pipelines."
+    },
+    {
+      "name": "CrowdStrike Falcon EDR",
+      "description": "Endpoint detection and response platform protecting all 3,500 managed endpoints against advanced threats, ransomware and zero-day exploits."
+    },
+    {
+      "name": "Okta Identity Platform",
+      "description": "Identity and access management platform providing SSO, MFA and lifecycle management for all SaaS and on-premise applications."
+    },
+    {
+      "name": "Splunk SIEM",
+      "description": "Security information and event management platform aggregating logs from all systems and detecting threats via correlation rules and ML models."
+    },
+    {
+      "name": "Qualys VMDR",
+      "description": "Vulnerability management, detection and response platform scanning all assets for CVEs and prioritising remediation by business criticality."
+    },
+    {
+      "name": "Proofpoint Email Security",
+      "description": "Cloud email security gateway filtering phishing, malware and BEC attacks before delivery to Microsoft 365 inboxes."
+    },
+    {
+      "name": "Zscaler Zero Trust Network",
+      "description": "Cloud-native zero-trust network access platform replacing legacy VPN for secure remote access to all internal applications."
+    },
+    {
+      "name": "Archer GRC Platform",
+      "description": "Governance, risk and compliance platform managing policy lifecycle, third-party risk assessments and audit findings."
+    },
+    {
+      "name": "Ironclad Contract Management",
+      "description": "Digital contract lifecycle management platform for drafting, negotiating, executing and storing all commercial contracts."
+    },
+    {
+      "name": "Relativity eDiscovery",
+      "description": "Legal hold and eDiscovery platform for preserving, collecting and reviewing documents during litigation and regulatory investigations."
+    },
+    {
+      "name": "OneTrust Privacy Management",
+      "description": "GDPR and privacy compliance platform managing data subject requests, consent records, privacy assessments and third-party data flows."
+    },
+    {
+      "name": "Legito Document Automation",
+      "description": "Template-based legal document automation reducing NDA and standard contract turnaround from 3 days to 4 hours via self-service wizard."
+    },
+    {
+      "name": "Figma Design Platform",
+      "description": "Collaborative UI/UX design tool used by product and UX teams for wireframing, prototyping and design-system management."
+    },
+    {
+      "name": "ProductBoard Roadmapping",
+      "description": "Product management platform for customer feedback collection, feature prioritisation and roadmap communication to stakeholders."
+    },
+    {
+      "name": "Miro Virtual Whiteboard",
+      "description": "Online whiteboard platform used for distributed workshops, architecture reviews, retrospectives and strategic planning sessions."
+    },
+    {
+      "name": "Sentry Application Monitoring",
+      "description": "Error tracking and performance monitoring platform surfacing runtime exceptions and slow transactions in all production services."
+    },
+    {
+      "name": "LaunchDarkly Feature Flags",
+      "description": "Feature flag management platform enabling controlled rollouts, A/B testing and kill-switch capability for all product releases."
+    },
+    {
+      "name": "Postman API Development",
+      "description": "API development and testing platform used by all backend teams for designing, documenting and testing REST and GraphQL APIs."
+    },
+    {
+      "name": "SonarQube Code Quality",
+      "description": "Static analysis and code quality gate platform integrated with GitHub CI/CD to enforce security and maintainability standards."
+    },
+    {
+      "name": "Snyk Security Platform",
+      "description": "Developer-first security platform scanning open-source dependencies, container images and IaC for vulnerabilities in CI/CD pipelines."
+    },
+    {
+      "name": "Zendesk Support Suite",
+      "description": "Customer support ticketing and help-centre platform managing B2B support tickets across email, chat and phone channels."
+    },
+    {
+      "name": "Gainsight Customer Success",
+      "description": "Customer success platform tracking account health scores, product adoption, NPS and renewal risk for the enterprise customer base."
+    },
+    {
+      "name": "Intercom Messaging",
+      "description": "In-app messaging and customer engagement platform enabling support chat, product tours and targeted messaging on the SaaS platform."
+    },
+    {
+      "name": "AWS Cloud Platform",
+      "description": "Amazon Web Services accounts providing compute (EC2, ECS, Lambda), storage (S3, RDS) and networking for legacy workloads not on Azure."
+    },
+    {
+      "name": "Azure Cloud Platform",
+      "description": "Microsoft Azure primary cloud platform hosting all new workloads, Kubernetes services, storage accounts and the data platform."
+    },
+    {
+      "name": "HashiCorp Terraform Cloud",
+      "description": "Cloud infrastructure-as-code orchestration platform managing Azure and AWS resource provisioning via Terraform workspaces."
+    },
+    {
+      "name": "Cloudflare CDN & WAF",
+      "description": "Content delivery network and web application firewall protecting all internet-facing services from DDoS, bots and injection attacks."
+    },
+    {
+      "name": "Dynatrace APM",
+      "description": "Application performance management platform providing AI-powered root-cause analysis and automatic dependency mapping for all production services."
+    },
+    {
+      "name": "Stripe Payment Processing",
+      "description": "Payment gateway handling all online card transactions, subscription billing and refunds for the B2B SaaS product line."
+    },
+    {
+      "name": "Zuora Subscription Billing",
+      "description": "Subscription management and recurring billing platform orchestrating pricing, metering and revenue recognition for SaaS subscriptions."
+    },
+    {
+      "name": "NetSuite ERP (APAC)",
+      "description": "Cloud ERP for the APAC region handling local accounting, compliance and inventory management across Singapore, Australia and Japan subsidiaries."
+    },
+    {
+      "name": "FloQast Close Automation",
+      "description": "Accounting close management platform providing task checklists, reconciliation workflow and audit trail for the finance close process."
+    },
+    {
+      "name": "Lattice People Analytics",
+      "description": "People analytics platform combining engagement surveys, performance data and attrition modelling to guide HR strategy."
+    },
+    {
+      "name": "Leapsome Performance Management",
+      "description": "Continuous performance and engagement platform for 360 feedback, goal tracking and manager effectiveness surveys."
+    },
+    {
+      "name": "Deel Global Payroll",
+      "description": "International payroll and contractor management platform covering payroll processing, tax compliance and EOR services in 35 countries."
+    },
+    {
+      "name": "Zoom Meetings & Webinars",
+      "description": "Video conferencing and webinar platform used for internal meetings, all-hands, customer demos and partner events."
+    },
+    {
+      "name": "Slack Enterprise Grid",
+      "description": "Team messaging and workflow automation platform used as the primary async communication tool for all departments."
+    },
+    {
+      "name": "Notion Workspace",
+      "description": "Flexible knowledge management and project wiki used by product, design and strategy teams as an alternative to Confluence."
+    },
+    {
+      "name": "DocuSign eSignature",
+      "description": "Electronic signature platform used for contract execution, HR agreements, procurement approvals and regulatory submissions."
+    },
+    {
+      "name": "Workiva Reporting & Compliance",
+      "description": "Connected reporting platform for SEC filings, ESG disclosures and board reporting, linked directly to Oracle Financials."
+    },
+    {
+      "name": "Salesforce Marketing Cloud",
+      "description": "Digital marketing platform managing email journeys, push notifications and marketing data cloud for B2C and B2B campaigns."
+    },
+    {
+      "name": "Contentful CMS",
+      "description": "Headless content management platform powering all marketing websites, product documentation and help-centre content."
+    },
+    {
+      "name": "Asana Project Management",
+      "description": "Work management platform used by marketing, HR and operations teams for cross-functional project tracking and campaign coordination."
+    },
+    {
+      "name": "Smartsheet Portfolio Management",
+      "description": "Project and portfolio management tool used by PMO for investment tracking, milestone reporting and resource capacity planning."
+    },
+    {
+      "name": "SAP Fieldglass VMS",
+      "description": "Vendor management system managing all contingent workforce engagements, statements of work and supplier invoicing for 200+ contractors."
+    },
+    {
+      "name": "Fivetran Data Integration",
+      "description": "Automated data pipeline platform moving data from 200+ sources (Salesforce, Workday, SAP) into Snowflake with zero-maintenance connectors."
+    },
+    {
+      "name": "Amplitude Product Analytics",
+      "description": "Behavioural analytics platform tracking product usage, funnel conversion and retention metrics for the SaaS product portfolio."
+    },
+    {
+      "name": "Limelight Video Platform",
+      "description": "Enterprise video hosting and streaming platform for internal town halls, training videos and customer-facing product tutorials."
+    },
+    {
+      "name": "Vimeo Business Video",
+      "description": "Video hosting platform replacing Limelight for internal communications, onboarding videos and customer education content."
+    },
+    {
+      "name": "Lucidchart Diagramming",
+      "description": "Cloud diagramming tool used by architects and analysts for process flows, architecture diagrams and org charts."
+    },
+    {
+      "name": "Absorb LMS",
+      "description": "Alternative learning management system used by the partner channel team for partner certification and accreditation programmes."
+    },
+    {
+      "name": "Benevity Corporate Giving",
+      "description": "Employee giving, matching and volunteering platform supporting CSR programme with charitable donations and impact reporting."
+    },
+    {
+      "name": "Covetrus Facilities Management",
+      "description": "Facilities and maintenance management system tracking work orders, preventive maintenance schedules and contractor compliance for 8 sites."
+    },
+    {
+      "name": "Verint Workforce Management",
+      "description": "Contact centre workforce management platform for agent scheduling, real-time adherence and intraday capacity adjustments."
+    },
+    {
+      "name": "Genesys Cloud CX",
+      "description": "Cloud contact centre platform replacing Pega and Verint with AI-powered routing, real-time speech analytics and agent desktop."
+    },
+    {
+      "name": "Twilio Communications Platform",
+      "description": "Cloud communications API platform powering SMS notifications, voice calls and WhatsApp messaging for customer-facing workflows."
+    },
+    {
+      "name": "SAP Analytics Cloud",
+      "description": "SAP-native analytics and planning platform used by finance and supply chain teams for embedded reporting within SAP workflows."
+    },
+    {
+      "name": "Celonis Process Mining",
+      "description": "Process mining platform analysing event logs from SAP and ServiceNow to identify bottlenecks and improvement opportunities."
+    },
+    {
+      "name": "Pendo Product Analytics",
+      "description": "In-app guidance and product analytics platform tracking feature adoption, onboarding completion and user sentiment across the SaaS product."
+    },
+    {
+      "name": "Brainware OCR Legacy",
+      "description": "On-premise optical character recognition system for invoice scanning and data extraction. Being replaced by SAP Invoice Management."
+    },
+    {
+      "name": "Signavio Process Intelligence",
+      "description": "Process intelligence and modelling platform used by the Centre of Excellence for documenting and optimising core business processes."
+    },
+    {
+      "name": "Monday.com Work Management",
+      "description": "Visual work management platform used by the PMO and cross-functional teams for project tracking, status dashboards and intake workflows."
+    },
+    {
+      "name": "Workato Integration Automation",
+      "description": "Low-code integration and automation platform used by business teams to build lightweight integrations and approval workflows without IT."
+    }
+  ],
+  "techs": [
+    {
+      "name": "Java",
+      "description": "Primary backend language for enterprise applications. Used in SAP integrations, legacy billing system and internal middleware components."
+    },
+    {
+      "name": ".NET / C#",
+      "description": "Microsoft ecosystem backend framework used in finance and HR integrations. Strong internal skill base."
+    },
+    {
+      "name": "Angular",
+      "description": "Standard frontend framework for internal web applications and portals. Preferred over React for enterprise SPA development."
+    },
+    {
+      "name": "React",
+      "description": "Used in select customer-facing applications and the Next-Gen Customer Portal. Permitted alongside Angular for new greenfield projects."
+    },
+    {
+      "name": "Azure Kubernetes Service",
+      "description": "Container orchestration platform hosting microservices across production and staging. Expanding adoption from pilot workloads to core platform."
+    },
+    {
+      "name": "PostgreSQL",
+      "description": "Primary relational database for new cloud-native applications. Replacing Oracle on greenfield workloads due to cost and licensing advantages."
+    },
+    {
+      "name": "Oracle Database",
+      "description": "Legacy relational database supporting SAP and older on-premise applications. Expensive licensing under review; migration to PostgreSQL planned for non-SAP workloads."
+    },
+    {
+      "name": "Microsoft SQL Server",
+      "description": "Used by several on-premise and hybrid applications in the EMEA region. Retained for existing workloads; no new projects should adopt."
+    },
+    {
+      "name": "Apache Kafka",
+      "description": "Event streaming platform used for real-time data pipelines between SAP, Salesforce and the Azure Data Platform. Core integration backbone."
+    },
+    {
+      "name": "MuleSoft Anypoint",
+      "description": "API management and integration platform. Currently in production but under strategic review due to high cost. Potential migration to Azure API Management."
+    },
+    {
+      "name": "Azure API Management",
+      "description": "Cloud-native API gateway being trialled as a lower-cost alternative to MuleSoft for new API surfaces. Decision pending full evaluation."
+    },
+    {
+      "name": "Terraform",
+      "description": "Infrastructure as code standard for all cloud resource provisioning on Azure. Mandated for all new infrastructure deployments."
+    },
+    {
+      "name": "Power BI",
+      "description": "Self-service BI tool widely used across business units for operational dashboards. Being consolidated with Tableau as the two approved BI platforms."
+    },
+    {
+      "name": "Databricks",
+      "description": "Unified analytics and ML platform used on top of Azure Data Platform for data science workloads and demand forecasting model development."
+    },
+    {
+      "name": "Microsoft Entra ID",
+      "description": "Enterprise identity provider (formerly Azure AD) for SSO, MFA and access management across cloud and SaaS applications."
+    },
+    {
+      "name": "HashiCorp Vault",
+      "description": "Secrets management solution for API keys, database credentials and certificates. Adopted for new microservices; legacy apps still use config files."
+    },
+    {
+      "name": "Python",
+      "description": "Language of choice for data engineering, ML pipelines and scripting. Used heavily on the Azure Data Platform and AI Forecasting Platform."
+    },
+    {
+      "name": "IBM WebSphere",
+      "description": "Legacy Java application server supporting older on-premise services. End of support approaching; decommission scheduled alongside Legacy Billing migration."
+    },
+    {
+      "name": "Docker",
+      "description": "Container runtime used in CI/CD pipelines and local development. Standardised across all new application teams."
+    },
+    {
+      "name": "ABAP",
+      "description": "SAP proprietary language required for SAP S/4HANA customisations and Ariba Supply Chain extensions. Maintained by a small specialist team."
+    },
+    {
+      "name": "GraphQL",
+      "description": "API query language adopted for all new internal and external APIs. Replacing REST for data-intensive services and improving client flexibility."
+    },
+    {
+      "name": "Redis",
+      "description": "In-memory data store used for caching, session management and real-time leaderboards across cloud-native services."
+    },
+    {
+      "name": "Vue.js",
+      "description": "Under assessment as a lightweight alternative to Angular for simple customer-facing micro-frontends. No production deployments yet."
+    },
+    {
+      "name": "OpenTelemetry",
+      "description": "Vendor-neutral observability framework for distributed tracing instrumentation. Standardising telemetry across all new microservices."
+    }
+  ]
+}
