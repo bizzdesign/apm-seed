@@ -85,6 +85,11 @@ export function suggestName(address: string | undefined, graphqlUrl: string | un
 
 export const cleanDomain = (domain: string) => domain.trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
 
+/** What the connect screen says when the app client ID is empty or isn't one. */
+export const CLIENT_ID_PROBLEM = 'The app client ID is missing or malformed: 26 letters and digits, from your admin (Unify Management › App clients).';
+
+export const isClientId = (s: string | undefined) => !!s && /^[a-z0-9]{20,40}$/i.test(s.trim());
+
 /** What's wrong with a draft, in words a person can act on; empty when it can be used. */
 export function problems(d: Partial<ConnectionDraft>): string[] {
   const out: string[] = [];
@@ -97,7 +102,7 @@ export function problems(d: Partial<ConnectionDraft>): string[] {
   }
   if (!d.cognitoDomain || !/^[a-z0-9.-]+$/i.test(cleanDomain(d.cognitoDomain))) out.push('The sign-in domain is missing (cognitoDomain in env.js).');
   if (!d.userPoolId || !/^[a-z]{2}(-[a-z]+)+-\d_[A-Za-z0-9]+$/.test(d.userPoolId.trim())) out.push('The user pool ID is missing or malformed; it looks like eu-west-1_AbC123dEf (cognitoUserPoolId in env.js).');
-  if (!d.clientId || !/^[a-z0-9]{20,40}$/i.test(d.clientId.trim())) out.push('The app client ID is missing or malformed: 26 letters and digits, from your admin (Unify Management › App clients).');
+  if (!isClientId(d.clientId)) out.push(CLIENT_ID_PROBLEM);
   return out;
 }
 

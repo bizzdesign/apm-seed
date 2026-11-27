@@ -1,9 +1,11 @@
 import { logoSvg } from './brand';
 import {
+  CLIENT_ID_PROBLEM,
   type Connection,
   type ConnectionDraft,
   type EnvValues,
   envJsUrl,
+  isClientId,
   normaliseAddress,
   parseEnvJs,
   problems,
@@ -67,21 +69,24 @@ export function renderConnect(app: HTMLElement, o: ConnectOptions): void {
         <h2>${saved.length ? 'Add another connection' : 'Add your connection'}</h2>
         <ol class="steps">
           <li>
-            <label for="address">Your Unify address</label>
-            <p class="hint">The address you open Unify on. APM Seed looks up the rest.</p>
+            <label for="address">Your Unify address <span class="req">Required</span></label>
+            <p class="hint" id="address-hint">The address you open Unify on. APM Seed looks up the rest.</p>
             <div class="inline">
-              <input id="address" name="address" type="url" inputmode="url" autocomplete="url" placeholder="https://yourcompany.unify.cloud" />
+              <input id="address" name="address" type="url" inputmode="url" autocomplete="url" placeholder="https://yourcompany.unify.cloud" required aria-describedby="address-hint address-error" />
               <button type="button" id="lookup">Look up</button>
             </div>
+            <p class="field-error" id="address-error" hidden></p>
             <p class="found" aria-live="polite"></p>
           </li>
           <li>
-            <label for="appClientId">App client ID from your admin</label>
-            <p class="hint">Your Unify admin creates it once under Unify Management › App clients and shares it.</p>
-            <input id="appClientId" name="appClientId" autocomplete="off" spellcheck="false" placeholder="26 letters and digits" />
+            <label for="appClientId">App client ID from your admin <span class="req">Required</span></label>
+            <p class="hint" id="appClientId-hint">Your Unify admin creates it once under Unify Management › App clients and shares it.</p>
+            <input id="appClientId" name="appClientId" autocomplete="off" spellcheck="false" placeholder="26 letters and digits" required aria-describedby="appClientId-hint appClientId-error" />
+            <p class="field-error" id="appClientId-error" hidden></p>
           </li>
           <li>
-            <label for="name">Name this connection</label>
+            <label for="name">Name this connection <span class="muted">(optional)</span></label>
+            <p class="hint">Leave it empty to use your environment’s name.</p>
             <input id="name" name="name" placeholder="e.g. Acme demo" />
           </li>
         </ol>
@@ -189,8 +194,37 @@ export function renderConnect(app: HTMLElement, o: ConnectOptions): void {
 
   field('name').addEventListener('input', () => (nameTouched = true));
 
-  form.addEventListener('submit', (e) => {
+  /** A message under a required field, or none. */
+  const fieldError = (name: 'address' | 'appClientId', text = '') => {
+    const box = app.querySelector<HTMLElement>(`#${name}-error`)!;
+    box.textContent = text;
+    box.hidden = !text;
+    field(name).toggleAttribute('aria-invalid', !!text);
+  };
+  for (const name of ['address', 'appClientId'] as const) field(name).addEventListener('input', () => fieldError(name));
+
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const box = app.querySelector<HTMLElement>('.problems')!;
+    box.innerHTML = '';
+    const address = field('address').value.trim();
+    // The address can stay empty only when the details were pasted or typed instead.
+    const addressError = address
+      ? normaliseAddress(address)
+        ? ''
+        : 'That isn’t a web address. It looks like https://yourcompany.unify.cloud.'
+      : field('graphqlUrl').value.trim()
+        ? ''
+        : 'Enter the address you open Unify on.';
+    fieldError('address', addressError);
+    fieldError('appClientId', isClientId(field('appClientId').value) ? '' : CLIENT_ID_PROBLEM);
+    const invalid = form.querySelector<HTMLInputElement>('[aria-invalid]');
+    if (invalid) {
+      invalid.focus();
+      return;
+    }
+    if (address && !field('graphqlUrl').value.trim()) await lookup();
+    if (!field('name').value.trim()) field('name').value = suggestName(address, field('graphqlUrl').value) || 'My Unify';
     const draft: ConnectionDraft = {
       name: field('name').value,
       address: field('address').value || undefined,
@@ -200,11 +234,11 @@ export function renderConnect(app: HTMLElement, o: ConnectOptions): void {
       // The admin's Authorization code app client for APM Seed.
       clientId: field('appClientId').value.trim(),
     };
+    // Only the connection details can still be wrong here: the lookup found part of them, or none.
     const list = problems(draft);
-    const box = app.querySelector<HTMLElement>('.problems')!;
     box.innerHTML = list.map((p) => `<li>${esc(p)}</li>`).join('');
     if (list.length) {
-      if (list.some((p) => /GraphQL|sign-in domain|user pool/.test(p))) values.open = true;
+      values.open = true;
       return;
     }
     o.use(saveConnection(draft));

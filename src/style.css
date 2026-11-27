@@ -488,6 +488,20 @@ details.values label {
 ul.problems {
   padding-left: 1.2em;
 }
+.req {
+  margin-left: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.field-error {
+  margin: 6px 0 0;
+  color: var(--bad);
+  font-size: 0.88rem;
+}
+input[aria-invalid] {
+  border-color: var(--bad);
+}
 ul.problems:empty {
   display: none;
 }
