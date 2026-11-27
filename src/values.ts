@@ -31,7 +31,8 @@ export const between = (rng: Rng, min: number, max: number) => Math.floor(min + 
 /** Log-uniform: as many small numbers as big ones, the way user counts and costs are spread. */
 const spread = (rng: Rng, min: number, max: number) => Math.exp(Math.log(min) + rng() * (Math.log(max) - Math.log(min)));
 
-const utcDate = (y: number, m: number, d: number) => new Date(Date.UTC(y, m - 1, d));
+// Midday UTC: the SDK writes dates in local time, so midnight would land on the day before west of UTC.
+const utcDate = (y: number, m: number, d: number) => new Date(Date.UTC(y, m - 1, d, 12));
 const inYears = (rng: Rng, from: number, to: number) => utcDate(between(rng, from, to), between(rng, 1, 12), between(rng, 1, 28));
 const daysFrom = (rng: Rng, today: Date, min: number, max: number) => {
   const d = utcDate(today.getUTCFullYear(), today.getUTCMonth() + 1, today.getUTCDate());
@@ -94,11 +95,13 @@ export interface Fill {
   owners: boolean;
 }
 
-/** Values for every writable category of one object; categories that end up empty are left out. */
+/**
+ * Values for every category of one object; categories that end up empty are left out.
+ * Built-in categories count too: their definitions are read-only, their values are not.
+ */
 export function categoryValues(defs: readonly CategoryDef[], fill: Fill, rng: Rng, people: readonly string[], today: Date): CategoryValues[] {
   const out: CategoryValues[] = [];
   for (const cat of defs) {
-    if (cat.readOnly) continue;
     const values: CategoryValues['values'] = [];
     for (const attr of cat.attrs) {
       if (!(isPersonAttr(attr.name) ? fill.owners : fill.attributes)) continue;

@@ -10,7 +10,6 @@ const APP_DEFS: CategoryDef[] = [
   {
     id: 'apm-lifecycle',
     name: 'Lifecycle',
-    readOnly: false,
     attrs: [
       { id: 'lifecycle', name: 'Lifecycle status', type: 'enum', enumValues: ['Plan', 'Phase in', 'Active', 'Phase out', 'End of life'].map((name, i) => ({ id: `lc${i}`, name })) },
       { id: 'golive', name: 'Go-live date', type: 'date' },
@@ -20,7 +19,6 @@ const APP_DEFS: CategoryDef[] = [
   {
     id: 'apm-business',
     name: 'Business',
-    readOnly: false,
     attrs: [
       { id: 'criticality', name: 'Business criticality', type: 'enum', enumValues: ['Low', 'Medium', 'High', 'Mission critical'].map((name, i) => ({ id: `bc${i}`, name })) },
       { id: 'owner', name: 'Business owner', type: 'string' },
@@ -31,21 +29,19 @@ const APP_DEFS: CategoryDef[] = [
   {
     id: 'apm-cost',
     name: 'Cost',
-    readOnly: false,
     attrs: [
       { id: 'cost', name: 'Annual cost', type: 'money', currency: 'EUR' },
       { id: 'vendor', name: 'Vendor', type: 'string' },
       { id: 'renewal', name: 'Contract renewal date', type: 'date' },
     ],
   },
-  { id: 'core', name: 'Core', readOnly: true, attrs: [{ id: 'core-id', name: 'Identifier', type: 'string' }] },
+  { id: 'core', name: 'Core', attrs: [{ id: 'core-id', name: 'Identifier', type: 'string' }] },
 ];
 
 const TECH_DEFS: CategoryDef[] = [
   {
     id: 'tech-lifecycle',
     name: 'Technology lifecycle',
-    readOnly: false,
     attrs: [
       { id: 'tlc', name: 'Standard', type: 'enum', enumValues: ['Assess', 'Trial', 'Adopt', 'Hold'].map((name, i) => ({ id: `t${i}`, name })) },
       { id: 'version', name: 'Version in use', type: 'string' },

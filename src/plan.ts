@@ -35,6 +35,8 @@ export interface Plan {
     enables: number;
     dependsOn: number;
   };
+  /** Attribute values or owners were asked for on applications or technologies. */
+  valuesAsked: boolean;
   /** Every write the run makes: objects, attribute updates and relations. */
   writes: number;
 }
@@ -196,6 +198,7 @@ export function buildPlan({ options: o, defs, people, rng, uuid, today }: PlanIn
       enables,
       dependsOn,
     },
+    valuesAsked: o.portfolio && (o.attributes || o.owners) && count('BDCore.Application') + count('BDCore.SoftwareTechnology') > 0,
     writes: objects.length + updates.length + relations.length,
   };
 }

@@ -89,7 +89,6 @@ export function tenantTarget(session: SignedIn, label: string): Target {
         out.push({
           id: c.id,
           name: c.name,
-          readOnly: c.readOnly,
           attrs: c.attributeDefinitions.map((a) => ({
             id: a.id,
             name: a.name,

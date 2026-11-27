@@ -13,7 +13,7 @@ import { type Rng, isPersonAttr } from './values';
 /** The most objects one update may change: the certified tier's writes per confirmed action. */
 export const MAX_OWNER_WRITES = 1000;
 
-/** An attribute that holds a person, in a category this app may write. */
+/** An attribute that holds a person. */
 export interface OwnerField {
   categoryId: string;
   attrId: string;
@@ -21,11 +21,10 @@ export interface OwnerField {
   type: 'string' | 'text';
 }
 
-/** Every writable string or text attribute whose name says it holds a person. */
+/** Every string or text attribute whose name says it holds a person, built-in categories included. */
 export function ownerFields(defs: readonly CategoryDef[]): OwnerField[] {
   const out: OwnerField[] = [];
   for (const cat of defs) {
-    if (cat.readOnly) continue;
     for (const a of cat.attrs) {
       const type = a.type.toLowerCase();
       if ((type === 'string' || type === 'text') && isPersonAttr(a.name)) out.push({ categoryId: cat.id, attrId: a.id, name: a.name, type });

@@ -23,6 +23,11 @@ describe('review', () => {
     expect(r.adds[0]).toBe('110 applications and 24 technologies');
   });
 
+  it('says when no attribute values can be filled', () => {
+    expect(plan.valuesAsked).toBe(true);
+    expect(review(empty, plan, undefined).adds[1]).toBe('No attribute values: this environment’s applications and technologies have no attributes APM Seed knows how to fill');
+  });
+
   it('warns when there is data of any kind, even only of other types or only relations', () => {
     expect(review({ ...empty, objects: 3 }, plan, undefined).hasData).toBe(true);
     expect(review({ ...empty, relations: 1 }, plan, undefined).hasData).toBe(true);

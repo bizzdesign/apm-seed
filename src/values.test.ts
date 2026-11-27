@@ -38,18 +38,18 @@ describe('valueFor', () => {
 });
 
 describe('categoryValues', () => {
-  it('skips read-only and empty categories', () => {
+  it('fills built-in categories too, and skips empty ones', () => {
     const out = categoryValues(
       [
-        { id: 'ro', name: 'Core', readOnly: true, attrs: [{ id: 'a', name: 'Vendor', type: 'string' }] },
-        { id: 'empty', name: 'Notes', readOnly: false, attrs: [{ id: 'b', name: 'Notes', type: 'text' }] },
-        { id: 'ok', name: 'Cost', readOnly: false, attrs: [{ id: 'c', name: 'Vendor', type: 'string' }] },
+        { id: 'builtin', name: 'Core', attrs: [{ id: 'a', name: 'Vendor', type: 'string' }] },
+        { id: 'empty', name: 'Notes', attrs: [{ id: 'b', name: 'Notes', type: 'text' }] },
+        { id: 'ok', name: 'Cost', attrs: [{ id: 'c', name: 'Vendor', type: 'string' }] },
       ],
       { attributes: true, owners: true },
       rng(),
       [],
       today,
     );
-    expect(out.map((c) => c.id)).toEqual(['ok']);
+    expect(out.map((c) => c.id)).toEqual(['builtin', 'ok']);
   });
 });

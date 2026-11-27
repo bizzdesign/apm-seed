@@ -12,11 +12,11 @@ A browser app that fills an APM environment in Unify with a realistic sample por
 ## Pure logic (unit-tested)
 
 - `src/plan.ts`: everything a run writes, worked out before the first write, with ids made up front so relations need no lookups. Keep a full run at or under 1,000 writes (the certified tier's per-click limit); `plan.test.ts` checks it.
-- `src/values.ts`: attribute values by type and name, from the environment's own attribute model; read-only categories are skipped.
+- `src/values.ts`: attribute values by type and name, from the environment's own attribute model. Built-in categories are filled too: `readOnly` on a category definition means the definition can't be changed, not its values, so the app doesn't read it (skipping them once left every real APM tenant without values while the demo looked fine).
 - `src/review.ts`: what the review dialog says (what's there, names that exist already, what's added).
 - `src/run.ts`: writes a plan in calls of 20 objects or 50 relations: objects, then attributes, then relations. Stops at the first failure and reports how many writes landed.
 - `src/people.ts`: owners from the environment's people.
-- `src/owners.ts`: the owner update. Owner fields are writable string/text attributes matching `isPersonAttr`; every one on an object with a sample name gets the next person in a shuffled round. The other values in each written category are sent back as read, because the SDK doesn't document whether `updateObjects` merges or replaces a category's values.
+- `src/owners.ts`: the owner update. Owner fields are string/text attributes matching `isPersonAttr`; every one on an object with a sample name gets the next person in a shuffled round. The other values in each written category are sent back as read, because the SDK doesn't document whether `updateObjects` merges or replaces a category's values.
 
 ## The check before writing
 

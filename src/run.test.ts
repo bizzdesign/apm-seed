@@ -7,7 +7,7 @@ import { mulberry32 } from './values';
 let i = 0;
 const plan = buildPlan({
   options: DEFAULT_OPTIONS,
-  defs: { 'BDCore.Application': [{ id: 'c', name: 'C', readOnly: false, attrs: [{ id: 'v', name: 'Vendor', type: 'string' }] }] },
+  defs: { 'BDCore.Application': [{ id: 'c', name: 'C', attrs: [{ id: 'v', name: 'Vendor', type: 'string' }] }] },
   people: [],
   rng: mulberry32(3),
   uuid: () => `id-${i++}`,

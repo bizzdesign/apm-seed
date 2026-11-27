@@ -5,7 +5,7 @@ Fill an APM environment in Unify with a realistic sample portfolio, so you can d
 ## What it adds
 
 - **110 applications and 24 technologies**, with names and descriptions of a mid-size company's estate.
-- **Attribute values** on each, generated for the attributes the environment actually defines (it reads the environment's own attribute model, so it never drifts): lifecycle, criticality, cost, users, renewal and end-of-life dates, vendor, version and so on. Read-only categories are left alone.
+- **Attribute values** on each, generated for the attributes the environment actually defines (it reads the environment's own attribute model, so it never drifts): lifecycle, criticality, cost, users, renewal and end-of-life dates, vendor, version and so on. Built-in categories are filled too: only their definitions are read-only, not their values. If none of the attributes are ones it knows how to fill, the review says so.
 - **Owners and responsible people**, from a sample name pool or from the people who have an account in the environment.
 - **A capability model**: 10 domains and 57 capabilities, with the parent/child hierarchy (`isParentOf`).
 - **Links**: application and technology → capability (`enables`), application → technology (`dependsOn`, 2–5 per application).
@@ -41,7 +41,7 @@ Run it again whenever more people join; each run shares the owners out afresh.
 
 - **The sample, added before.** Objects are recognised by name: renamed ones are skipped, and every copy is updated if the sample was added more than once (up to 1,000 objects per run).
 - **People with an account in the environment**, invited by an admin in Unify Management. Listing them works for every role (`searchUsers`), so no admin rights are needed.
-- **Owner attributes**: string or text attributes whose name contains *owner*, *responsible*, *contact*, *steward*, *person* or *verified by*, in a category that isn't read-only. The APM attribute set has them.
+- **Owner attributes**: string or text attributes whose name contains *owner*, *responsible*, *contact*, *steward*, *person* or *verified by*, in any category, built-in ones included. The APM attribute set has them.
 - **An account allowed to edit the model.**
 
 Owners are stored as names in text attributes, as when the sample is added; they aren't linked to the user accounts.

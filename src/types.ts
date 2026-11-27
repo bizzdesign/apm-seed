@@ -42,7 +42,6 @@ export interface AttrDef {
 export interface CategoryDef {
   id: string;
   name: string;
-  readOnly: boolean;
   attrs: AttrDef[];
 }
 

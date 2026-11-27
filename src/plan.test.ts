@@ -4,9 +4,9 @@ import { type CategoryDef, type Options } from './types';
 import { mulberry32 } from './values';
 
 const DEFS: CategoryDef[] = [
-  { id: 'life', name: 'Lifecycle', readOnly: false, attrs: [{ id: 'status', name: 'Lifecycle status', type: 'enum', enumValues: [{ id: 'a', name: 'Active' }] }] },
-  { id: 'biz', name: 'Business', readOnly: false, attrs: [{ id: 'owner', name: 'Business owner', type: 'string' }] },
-  { id: 'core', name: 'Core', readOnly: true, attrs: [{ id: 'x', name: 'Vendor', type: 'string' }] },
+  { id: 'life', name: 'Lifecycle', attrs: [{ id: 'status', name: 'Lifecycle status', type: 'enum', enumValues: [{ id: 'a', name: 'Active' }] }] },
+  { id: 'biz', name: 'Business', attrs: [{ id: 'owner', name: 'Business owner', type: 'string' }] },
+  { id: 'core', name: 'Core', attrs: [{ id: 'x', name: 'Vendor', type: 'string' }] },
 ];
 
 const plan = (options: Partial<Options> = {}) => {
@@ -42,12 +42,12 @@ describe('buildPlan', () => {
     expect(capsOnly.counts).toMatchObject({ applications: 0, technologies: 0, capabilities: 67, enables: 0, dependsOn: 0, attributeUpdates: 0 });
   });
 
-  it('fills writable categories only, and owners only when asked', () => {
+  it('fills every category, built-in ones included, and owners only when asked', () => {
     const withOwners = plan();
-    expect(withOwners.updates[0]!.attributes.map((c) => c.id)).toEqual(['life', 'biz']);
+    expect(withOwners.updates[0]!.attributes.map((c) => c.id)).toEqual(['life', 'biz', 'core']);
     expect(withOwners.updates[0]!.attributes[1]!.values[0]).toEqual({ id: 'owner', type: 'string', value: 'Ada Lovelace' });
     const noOwners = plan({ owners: false });
-    expect(noOwners.updates[0]!.attributes.map((c) => c.id)).toEqual(['life']);
+    expect(noOwners.updates[0]!.attributes.map((c) => c.id)).toEqual(['life', 'core']);
     expect(plan({ owners: false, attributes: false }).updates).toEqual([]);
   });
 

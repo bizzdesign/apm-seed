@@ -25,7 +25,11 @@ export function review(inv: Inventory, plan: Plan, owners: string | undefined): 
   const c = plan.counts;
   const adds = [
     c.applications || c.technologies ? `${plural(c.applications, 'application', 'applications')} and ${plural(c.technologies, 'technology', 'technologies')}` : '',
-    c.attributeUpdates ? `Attribute values on ${n(c.attributeUpdates)} of them${owners ? `, with owners ${owners}` : ''}` : '',
+    c.attributeUpdates
+      ? `Attribute values on ${n(c.attributeUpdates)} of them${owners ? `, with owners ${owners}` : ''}`
+      : plan.valuesAsked
+        ? 'No attribute values: this environment’s applications and technologies have no attributes APM Seed knows how to fill'
+        : '',
     c.capabilities ? `A capability model of ${plural(c.capabilities, 'capability', 'capabilities')} (${n(c.hierarchy)} parent–child links)` : '',
     c.enables ? `${plural(c.enables, 'link', 'links')} from applications and technologies to the capabilities they enable` : '',
     c.dependsOn ? `${plural(c.dependsOn, 'link', 'links')} from applications to the technologies they depend on` : '',

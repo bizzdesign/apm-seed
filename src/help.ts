@@ -105,7 +105,7 @@ export function renderHelp(app: HTMLElement, o: { redirect: string; back: string
           <li><strong>Owner fields, when you update owners.</strong> That separate action changes existing objects, but only the owner fields of objects with the sample’s names, and only after its own review (see <a href="#owners">Updating owners later</a>).</li>
           <li><strong>It checks first.</strong> Before writing, it counts what the environment holds and looks for sample names that exist already. If there is any data, you must confirm that the sample is added alongside it.</li>
           <li><strong>It can’t undo a run.</strong> Running it twice adds the sample twice. To remove the sample, delete it in Unify.</li>
-          <li><strong>It follows your attribute model.</strong> Values are generated for the attributes this environment defines (lifecycle, criticality, cost, dates, owners and so on); read-only categories are left alone.</li>
+          <li><strong>It follows your attribute model.</strong> Values are generated for the attributes this environment defines (lifecycle, criticality, cost, dates, owners and so on), built-in categories included. If there’s nothing it knows how to fill, the review says so before anything is written.</li>
           <li><strong>Owners.</strong> Sample names by default. With <em>Use the people in this environment</em>, it reads the names of the people who have an account here and uses those.</li>
           <li><strong>In your browser.</strong> Nothing is sent anywhere but your own Unify, and APM Seed keeps nothing except your connection settings and choices, in your browser.</li>
         </ul>

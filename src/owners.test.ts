@@ -7,7 +7,6 @@ const defs: CategoryDef[] = [
   {
     id: 'business',
     name: 'Business',
-    readOnly: false,
     attrs: [
       { id: 'owner', name: 'Business owner', type: 'string' },
       { id: 'contact', name: 'Technical contact', type: 'text' },
@@ -15,8 +14,9 @@ const defs: CategoryDef[] = [
       { id: 'ref', name: 'Owner team', type: 'reference' },
     ],
   },
-  { id: 'system', name: 'System', readOnly: true, attrs: [{ id: 'by', name: 'Responsible', type: 'string' }] },
 ];
+/** A built-in category: its definition is read-only, its values are not. */
+const builtIn: CategoryDef = { id: 'core', name: 'Core', attrs: [{ id: 'by', name: 'Responsible', type: 'string' }] };
 
 const app = (id: string, name: string, values: ExistingObject['attributes'][number]['values'] = []): ExistingObject => ({
   id,
@@ -26,8 +26,8 @@ const app = (id: string, name: string, values: ExistingObject['attributes'][numb
 });
 
 describe('ownerFields', () => {
-  it('finds writable string and text attributes that hold a person', () => {
-    expect(ownerFields(defs).map((f) => f.attrId)).toEqual(['owner', 'contact']);
+  it('finds string and text attributes that hold a person, built-in categories included', () => {
+    expect(ownerFields([...defs, builtIn]).map((f) => f.attrId)).toEqual(['owner', 'contact', 'by']);
   });
 });
 

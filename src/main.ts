@@ -322,7 +322,7 @@ function openOwnerReview(plan: OwnerPlan): void {
     if (!confirmed) return;
     const total = SEED_TYPES.reduce((s, t) => s + plan.objects[t], 0);
     void write(
-      { objects: [], updates: plan.updates, relations: [], counts: { applications: 0, technologies: 0, capabilities: 0, attributeUpdates: plan.writes, hierarchy: 0, enables: 0, dependsOn: 0 }, writes: plan.writes },
+      { objects: [], updates: plan.updates, relations: [], counts: { applications: 0, technologies: 0, capabilities: 0, attributeUpdates: plan.writes, hierarchy: 0, enables: 0, dependsOn: 0 }, valuesAsked: true, writes: plan.writes },
       {
         eyebrow: 'Updating owners',
         title: `Updating owners in ${target!.label}`,
