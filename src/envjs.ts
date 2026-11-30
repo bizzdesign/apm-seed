@@ -1,5 +1,18 @@
 import { type EnvValues, envJsUrl, normaliseAddress } from './connection';
 
+/** The env.js values the lookup hands back: the frame picks these, and only these come out again. */
+export const ENV_KEYS = ['appSyncUrl', 'cognitoDomain', 'cognitoUserPoolId', 'cognitoClientId', 'unifyManagementUrl'] as const satisfies readonly (keyof EnvValues)[];
+
+/** What the frame sent, as EnvValues: only plain strings come back; a stray value is dropped rather than trusted. */
+export function envFromFrame(data: Record<string, unknown>): EnvValues {
+  const out: EnvValues = {};
+  for (const key of ENV_KEYS) {
+    const v = data[key];
+    if (typeof v === 'string' && v.length < 300) out[key] = v;
+  }
+  return out;
+}
+
 /** Unify's own domains, as the SDK allows for environment addresses. Others are pasted, not run. */
 export const lookupAllowed = (base: string) => /\.(unify\.cloud|bizzdesign\.dev)$/i.test(new URL(base).hostname);
 
@@ -32,7 +45,7 @@ export function lookUpEnv(address: string, timeoutMs = 8000): Promise<EnvValues>
 <script>
   const c = globalThis.envConfig;
   const pick = (k) => (c && typeof c[k] === 'string' ? c[k] : undefined);
-  (${send})(c ? { appSyncUrl: pick('appSyncUrl'), cognitoDomain: pick('cognitoDomain'), cognitoUserPoolId: pick('cognitoUserPoolId'), cognitoClientId: pick('cognitoClientId'), unifyManagementUrl: pick('unifyManagementUrl') } : { error: 'missing' });
+  (${send})(c ? Object.fromEntries(${JSON.stringify(ENV_KEYS)}.map((k) => [k, pick(k)])) : { error: 'missing' });
 </script>`;
 
     const done = () => {
@@ -55,14 +68,7 @@ export function lookUpEnv(address: string, timeoutMs = 8000): Promise<EnvValues>
         );
         return;
       }
-      // Only plain strings come back; a stray value is dropped rather than trusted.
-      const text = (v: unknown) => (typeof v === 'string' && v.length < 300 ? v : undefined);
-      resolve({
-        appSyncUrl: text(data.appSyncUrl),
-        cognitoDomain: text(data.cognitoDomain),
-        cognitoUserPoolId: text(data.cognitoUserPoolId),
-        cognitoClientId: text(data.cognitoClientId),
-      });
+      resolve(envFromFrame(data as Record<string, unknown>));
     };
     const timer = window.setTimeout(() => {
       done();
