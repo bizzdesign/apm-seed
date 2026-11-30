@@ -19,7 +19,11 @@ export interface Connection {
   cognitoDomain: string;
   /** env.js `cognitoUserPoolId`; its prefix is the region. */
   userPoolId: string;
-  /** The admin's Authorization code app client for APM Seed. */
+  /**
+   * The admin's Authorization code app client for APM Seed, or Unify's own
+   * client (env.js cognitoClientId) when the admin added APM Seed under MCP
+   * Server Callbacks instead.
+   */
   clientId: string;
   /** env.js `unifyManagementUrl`: Unify Management, where admins create app clients. Not every env.js has it. */
   managementUrl?: string;
@@ -76,19 +80,25 @@ export function normaliseAddress(input: string): string | undefined {
 }
 
 /**
- * The App clients page in Unify Management, where an admin creates APM Seed's
- * client: `https://acme-management.unify.cloud` → `…/app-clients`. Undefined
- * when Unify Management's address isn't known or isn't an https address.
+ * A page in Unify Management: `https://acme-management.unify.cloud` and
+ * `app-clients` → `…/app-clients`. Undefined when Unify Management's address
+ * isn't known or isn't an https address.
  */
-export function appClientsUrl(managementUrl: string | undefined): string | undefined {
+function managementPage(managementUrl: string | undefined, page: string): string | undefined {
   if (!managementUrl?.trim()) return undefined;
   try {
     const url = new URL(managementUrl.trim());
-    return url.protocol === 'https:' ? `${url.origin}${url.pathname.replace(/\/+$/, '')}/app-clients` : undefined;
+    return url.protocol === 'https:' ? `${url.origin}${url.pathname.replace(/\/+$/, '')}/${page}` : undefined;
   } catch {
     return undefined;
   }
 }
+
+/** Where an admin creates APM Seed's app client. */
+export const appClientsUrl = (managementUrl: string | undefined) => managementPage(managementUrl, 'app-clients');
+
+/** Where an admin adds APM Seed under MCP Server Callbacks instead. */
+export const configurationUrl = (managementUrl: string | undefined) => managementPage(managementUrl, 'configuration');
 
 /** Where the tenant's connection details are: `<address>/env.js`. */
 export const envJsUrl = (address: string) => `${normaliseAddress(address) ?? address}/env.js`;
@@ -104,7 +114,7 @@ export function suggestName(address: string | undefined, graphqlUrl: string | un
 
 export const cleanDomain = (domain: string) => domain.trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
 
-/** What the connect screen says when the app client ID is empty or isn't one. */
+/** What the connect screen says when the app client ID isn't one, or is empty and Unify's own client wasn't found either. */
 export const CLIENT_ID_PROBLEM = 'The app client ID is missing or malformed: 26 letters and digits, from your admin (Unify Management › App clients).';
 
 export const isClientId = (s: string | undefined) => !!s && /^[a-z0-9]{20,40}$/i.test(s.trim());

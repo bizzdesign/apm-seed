@@ -90,9 +90,9 @@ export function renderConnect(app: HTMLElement, o: ConnectOptions): void {
             <p class="found" aria-live="polite"></p>
           </li>
           <li>
-            <label for="appClientId">App client ID from your admin <span class="req">Required</span></label>
-            <p class="hint" id="appClientId-hint">Your Unify admin creates it once in <span data-app-clients>${appClientsLink(lastManagementUrl)}</span> and shares it.</p>
-            <input id="appClientId" name="appClientId" autocomplete="off" spellcheck="false" placeholder="26 letters and digits" required aria-describedby="appClientId-hint appClientId-error" />
+            <label for="appClientId">App client ID from your admin</label>
+            <p class="hint" id="appClientId-hint">Your Unify admin creates it once in <span data-app-clients>${appClientsLink(lastManagementUrl)}</span> and shares it. Leave it empty if your admin added APM Seed under MCP Server Callbacks instead.</p>
+            <input id="appClientId" name="appClientId" autocomplete="off" spellcheck="false" placeholder="26 letters and digits" aria-describedby="appClientId-hint appClientId-error" />
             <p class="field-error" id="appClientId-error" hidden></p>
           </li>
           <li>
@@ -112,6 +112,8 @@ export function renderConnect(app: HTMLElement, o: ConnectOptions): void {
           <input id="cognitoDomain" name="cognitoDomain" placeholder="…auth.eu-central-1.amazoncognito.com" />
           <label for="userPoolId">User pool ID <span class="muted">(cognitoUserPoolId · UserPool ID)</span></label>
           <input id="userPoolId" name="userPoolId" placeholder="eu-central-1_AbC123dEf" />
+          <label for="clientId">Unify’s own app client ID <span class="muted">(cognitoClientId · Default App Client ID; used when step 2 is empty)</span></label>
+          <input id="clientId" name="clientId" autocomplete="off" spellcheck="false" placeholder="26 letters and digits" />
         </details>
         <ul class="problems bad" role="alert"></ul>
         <div class="row"><button class="primary big" type="submit">Save and sign in</button></div>
@@ -142,6 +144,8 @@ export function renderConnect(app: HTMLElement, o: ConnectOptions): void {
       ['userPoolId', v.cognitoUserPoolId, 'user pool ID'],
     ];
     for (const [name, value] of got) if (value) field(name).value = value;
+    // Unify's own client: only needed for the MCP Server Callbacks route, so not missing when absent.
+    if (v.cognitoClientId) field('clientId').value = v.cognitoClientId;
     // Only some env.js files say where Unify Management is; without it the hint stays plain text.
     managementUrl = appClientsUrl(v.unifyManagementUrl) ? v.unifyManagementUrl : undefined;
     lastManagementUrl = managementUrl;
@@ -202,7 +206,7 @@ export function renderConnect(app: HTMLElement, o: ConnectOptions): void {
   field('envjs').addEventListener('input', () => {
     if (!field('envjs').value.trim()) return;
     const v = parseEnvJs(field('envjs').value);
-    if (!v.appSyncUrl && !v.cognitoDomain && !v.cognitoUserPoolId) {
+    if (!v.appSyncUrl && !v.cognitoDomain && !v.cognitoUserPoolId && !v.cognitoClientId) {
       found.innerHTML = '<span class="bad">That doesn’t look like the connection details. Paste the whole page that opened, or fill in the fields.</span>';
       return;
     }
@@ -234,13 +238,22 @@ export function renderConnect(app: HTMLElement, o: ConnectOptions): void {
         ? ''
         : 'Enter the address you open Unify on.';
     fieldError('address', addressError);
-    fieldError('appClientId', isClientId(field('appClientId').value) ? '' : CLIENT_ID_PROBLEM);
+    const entered = field('appClientId').value.trim();
+    // A client ID that was typed must be one; an empty one is checked after the lookup, which finds Unify's own client.
+    fieldError('appClientId', !entered || isClientId(entered) ? '' : CLIENT_ID_PROBLEM);
     const invalid = form.querySelector<HTMLInputElement>('[aria-invalid]');
     if (invalid) {
       invalid.focus();
       return;
     }
-    if (address && !field('graphqlUrl').value.trim()) await lookup();
+    if (address && (!field('graphqlUrl').value.trim() || (!entered && !field('clientId').value.trim()))) await lookup();
+    // Empty step 2: the MCP Server Callbacks route, through Unify's own client.
+    const clientId = entered || field('clientId').value.trim();
+    if (!isClientId(clientId)) {
+      fieldError('appClientId', CLIENT_ID_PROBLEM);
+      field('appClientId').focus();
+      return;
+    }
     if (!field('name').value.trim()) field('name').value = suggestName(address, field('graphqlUrl').value) || 'My Unify';
     const draft: ConnectionDraft = {
       name: field('name').value,
@@ -248,8 +261,8 @@ export function renderConnect(app: HTMLElement, o: ConnectOptions): void {
       graphqlUrl: field('graphqlUrl').value,
       cognitoDomain: field('cognitoDomain').value,
       userPoolId: field('userPoolId').value,
-      // The admin's Authorization code app client for APM Seed.
-      clientId: field('appClientId').value.trim(),
+      // The admin's Authorization code app client for APM Seed; else Unify's own (MCP Server Callbacks route).
+      clientId,
       managementUrl,
     };
     // Only the connection details can still be wrong here: the lookup found part of them, or none.
