@@ -10,7 +10,8 @@ export const lookupAllowed = (base: string) => /\.(unify\.cloud|bizzdesign\.dev)
  * can't be fetched as data from another site, but it can run as a script.
  * It runs in a sandboxed iframe (scripts only, no same-origin): a throwaway
  * page with an opaque origin that can't see APM Seed's storage or sign-ins. It
- * hands back the four values APM Seed needs, and nothing else, by postMessage.
+ * hands back the values APM Seed needs (the four connection details and where
+ * Unify Management is), and nothing else, by postMessage.
  */
 export function lookUpEnv(address: string, timeoutMs = 8000): Promise<EnvValues> {
   const base = normaliseAddress(address);
@@ -31,7 +32,7 @@ export function lookUpEnv(address: string, timeoutMs = 8000): Promise<EnvValues>
 <script>
   const c = globalThis.envConfig;
   const pick = (k) => (c && typeof c[k] === 'string' ? c[k] : undefined);
-  (${send})(c ? { appSyncUrl: pick('appSyncUrl'), cognitoDomain: pick('cognitoDomain'), cognitoUserPoolId: pick('cognitoUserPoolId'), cognitoClientId: pick('cognitoClientId') } : { error: 'missing' });
+  (${send})(c ? { appSyncUrl: pick('appSyncUrl'), cognitoDomain: pick('cognitoDomain'), cognitoUserPoolId: pick('cognitoUserPoolId'), cognitoClientId: pick('cognitoClientId'), unifyManagementUrl: pick('unifyManagementUrl') } : { error: 'missing' });
 </script>`;
 
     const done = () => {

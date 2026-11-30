@@ -1,6 +1,7 @@
 import { logoSvg } from './brand';
 import {
   CLIENT_ID_PROBLEM,
+  appClientsUrl,
   type Connection,
   type ConnectionDraft,
   type EnvValues,
@@ -23,6 +24,16 @@ import { esc } from './sdk';
  * up from it, with pasting and typing as fallbacks. The full walk-through is
  * the help page.
  */
+
+/** Unify Management's address from the last lookup on this page, for the help page's link (it has no connection yet). */
+let lastManagementUrl: string | undefined;
+export const lookedUpManagementUrl = () => lastManagementUrl;
+
+/** “Unify Management › App clients”, as a link to that page when its address is known. */
+export function appClientsLink(managementUrl: string | undefined): string {
+  const url = appClientsUrl(managementUrl);
+  return url ? `<a href="${esc(url)}" target="_blank" rel="noopener">Unify Management › App clients</a>` : 'Unify Management › App clients';
+}
 
 export interface ConnectOptions {
   builtIn?: Connection;
@@ -80,7 +91,7 @@ export function renderConnect(app: HTMLElement, o: ConnectOptions): void {
           </li>
           <li>
             <label for="appClientId">App client ID from your admin <span class="req">Required</span></label>
-            <p class="hint" id="appClientId-hint">Your Unify admin creates it once under Unify Management › App clients and shares it.</p>
+            <p class="hint" id="appClientId-hint">Your Unify admin creates it once in <span data-app-clients>${appClientsLink(lastManagementUrl)}</span> and shares it.</p>
             <input id="appClientId" name="appClientId" autocomplete="off" spellcheck="false" placeholder="26 letters and digits" required aria-describedby="appClientId-hint appClientId-error" />
             <p class="field-error" id="appClientId-error" hidden></p>
           </li>
@@ -114,8 +125,10 @@ export function renderConnect(app: HTMLElement, o: ConnectOptions): void {
   const found = app.querySelector<HTMLElement>('.found')!;
   const values = app.querySelector<HTMLDetailsElement>('details.values')!;
   const lookupButton = app.querySelector<HTMLButtonElement>('#lookup')!;
+  const appClients = app.querySelector<HTMLElement>('[data-app-clients]')!;
   let nameTouched = false;
   let lookedUp = '';
+  let managementUrl = lastManagementUrl;
 
   const suggest = () => {
     if (!nameTouched) field('name').value = suggestName(field('address').value, field('graphqlUrl').value);
@@ -129,6 +142,10 @@ export function renderConnect(app: HTMLElement, o: ConnectOptions): void {
       ['userPoolId', v.cognitoUserPoolId, 'user pool ID'],
     ];
     for (const [name, value] of got) if (value) field(name).value = value;
+    // Only some env.js files say where Unify Management is; without it the hint stays plain text.
+    managementUrl = appClientsUrl(v.unifyManagementUrl) ? v.unifyManagementUrl : undefined;
+    lastManagementUrl = managementUrl;
+    appClients.innerHTML = appClientsLink(managementUrl);
     const missing = got.filter(([, value]) => !value).map(([, , label]) => label);
     found.innerHTML = missing.length
       ? `<span class="bad">Found part of the details ${esc(from)}; missing the ${esc(missing.join(', '))}. Fill them in under Connection details.</span>`
@@ -233,6 +250,7 @@ export function renderConnect(app: HTMLElement, o: ConnectOptions): void {
       userPoolId: field('userPoolId').value,
       // The admin's Authorization code app client for APM Seed.
       clientId: field('appClientId').value.trim(),
+      managementUrl,
     };
     // Only the connection details can still be wrong here: the lookup found part of them, or none.
     const list = problems(draft);

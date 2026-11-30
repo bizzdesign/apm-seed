@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { envJsUrl, normaliseAddress, parseEnvJs, problems, realtimeOf, redirectUrl, regionOf, suggestName } from './connection';
+import { appClientsUrl, envJsUrl, normaliseAddress, parseEnvJs, problems, realtimeOf, redirectUrl, regionOf, suggestName } from './connection';
 
 const ENV_JS = `globalThis.envConfig = {
   appSyncUrl: 'https://acme-api.unify.cloud/graphql',
@@ -17,6 +17,7 @@ describe('parseEnvJs', () => {
       cognitoDomain: 'acme-auth.unify.cloud',
       cognitoUserPoolId: 'eu-west-1_Ex4mpLe12',
       cognitoClientId: '1ab2cd3ef4gh5ij6kl7mn8op9q',
+      unifyManagementUrl: undefined,
     });
   });
 
@@ -29,7 +30,7 @@ describe('parseEnvJs', () => {
   });
 
   it('finds nothing in text that is not env.js', () => {
-    expect(parseEnvJs('<html>Not found</html>')).toEqual({ appSyncUrl: undefined, cognitoDomain: undefined, cognitoUserPoolId: undefined, cognitoClientId: undefined });
+    expect(parseEnvJs('<html>Not found</html>')).toEqual({ appSyncUrl: undefined, cognitoDomain: undefined, cognitoUserPoolId: undefined, cognitoClientId: undefined, unifyManagementUrl: undefined });
   });
 });
 
@@ -41,6 +42,7 @@ it('reads a production env.js, with nested settings and an amazoncognito.com sig
   cognitoUserPoolId: 'eu-central-1_Ex4mpLe34',
   cognitoClientId: '9zy8xw7vu6ts5rq4po3nm2lk1j',
   appSyncUrl: 'https://acme.api.svc.unify.cloud/graphql',
+  unifyManagementUrl: 'https://acme-management.unify.cloud',
   batchImport: {
     parallelRequests: 5,
   },
@@ -51,7 +53,9 @@ it('reads a production env.js, with nested settings and an amazoncognito.com sig
     cognitoDomain: 'bizzdesign-auth-acme.auth.eu-central-1.amazoncognito.com',
     cognitoUserPoolId: 'eu-central-1_Ex4mpLe34',
     cognitoClientId: '9zy8xw7vu6ts5rq4po3nm2lk1j',
+    unifyManagementUrl: 'https://acme-management.unify.cloud',
   });
+  expect(appClientsUrl(v.unifyManagementUrl)).toBe('https://acme-management.unify.cloud/app-clients');
   expect(problems({ name: 'Acme', graphqlUrl: v.appSyncUrl, cognitoDomain: v.cognitoDomain, userPoolId: v.cognitoUserPoolId, clientId: v.cognitoClientId })).toEqual([]);
 });
 
@@ -76,6 +80,20 @@ describe('addresses', () => {
   it('builds the redirect URL Cognito must know: the bare origin at the root, origin and path below it', () => {
     expect(redirectUrl('http://localhost:4200', '/')).toBe('http://localhost:4200');
     expect(redirectUrl('https://example.org', '/apm-seed/')).toBe('https://example.org/apm-seed/');
+  });
+});
+
+describe('appClientsUrl', () => {
+  it('links to the App clients page in Unify Management', () => {
+    expect(appClientsUrl('https://acme-management.unify.cloud/')).toBe('https://acme-management.unify.cloud/app-clients');
+    expect(appClientsUrl('https://acme.unify.cloud/management')).toBe('https://acme.unify.cloud/management/app-clients');
+  });
+
+  it('gives no link when the address is unknown or not https', () => {
+    expect(appClientsUrl(undefined)).toBeUndefined();
+    expect(appClientsUrl('')).toBeUndefined();
+    expect(appClientsUrl('javascript:alert(1)')).toBeUndefined();
+    expect(appClientsUrl('http://acme-management.unify.cloud')).toBeUndefined();
   });
 });
 

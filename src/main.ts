@@ -1,7 +1,7 @@
 // Inter, bundled with the site (no Google Fonts request from a customer-facing page).
 import '@fontsource-variable/inter';
 import { logoSvg } from './brand';
-import { renderConnect } from './connect';
+import { lookedUpManagementUrl, renderConnect } from './connect';
 import { type Connection, activeId, savedConnections, setActive } from './connection';
 import { type EarlierSample, MAX_DELETES, describeEarlier, earlierSample } from './clear';
 import { demoTarget } from './demo';
@@ -63,7 +63,7 @@ function showConnect(notice?: string): void {
 function route(): boolean {
   // #help, or #help-<section> to open it at that section (e.g. #help-owners).
   if (location.hash === '#help' || location.hash.startsWith('#help-')) {
-    renderHelp(app, { redirect: callbackUrl(), back: target ? '#' : '#connect', backLabel: target ? 'Back to APM Seed' : 'Connect', section: location.hash.slice('#help-'.length) || undefined });
+    renderHelp(app, { redirect: callbackUrl(), back: target ? '#' : '#connect', backLabel: target ? 'Back to APM Seed' : 'Connect', section: location.hash.slice('#help-'.length) || undefined, managementUrl: connection?.managementUrl ?? lookedUpManagementUrl() });
     return true;
   }
   if (location.hash === '#connect' && !demo) {

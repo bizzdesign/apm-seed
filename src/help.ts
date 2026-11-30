@@ -1,4 +1,6 @@
 import { logoSvg } from './brand';
+import { appClientsLink } from './connect';
+import { appClientsUrl } from './connection';
 import { esc } from './sdk';
 
 /**
@@ -6,7 +8,7 @@ import { esc } from './sdk';
  * else does, and what to do when it doesn't work. `redirect` is this page's
  * own address, which the admin must register exactly.
  */
-export function renderHelp(app: HTMLElement, o: { redirect: string; back: string; backLabel: string; section?: string }): void {
+export function renderHelp(app: HTMLElement, o: { redirect: string; back: string; backLabel: string; section?: string; managementUrl?: string }): void {
   const copy = (value: string) =>
     `<span class="copy"><code>${esc(value)}</code><button type="button" class="small" data-copy="${esc(value)}">Copy</button></span>`;
 
@@ -47,7 +49,7 @@ export function renderHelp(app: HTMLElement, o: { redirect: string; back: string
         <h2>For admins: add APM Seed once</h2>
         <p>Your Unify only sends people back to addresses it knows, so APM Seed gets an app client of its own. You need the system administrator role.</p>
         <ol class="howto">
-          <li>Open <strong>Unify Management</strong> and go to <strong>App clients</strong>.</li>
+          <li>${appClientsUrl(o.managementUrl) ? `Open ${appClientsLink(o.managementUrl)}.` : 'Open <strong>Unify Management</strong> and go to <strong>App clients</strong>. (With your Unify address entered on the connect page, this becomes a link straight to it.)'}</li>
           <li>Choose <strong>Create</strong>, name it <strong>APM Seed</strong>, and pick the <strong>Authorization code</strong> flow. (Not client credentials: people sign in as themselves, so it has no secret and no roles of its own.)</li>
           <li>Under <strong>Redirect URLs</strong>, add exactly: ${copy(o.redirect)} Add the same address as a <strong>sign-out URL</strong>.</li>
           <li>Save, and copy the new client’s <strong>Client ID</strong>.</li>

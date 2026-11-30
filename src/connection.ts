@@ -21,6 +21,8 @@ export interface Connection {
   userPoolId: string;
   /** The admin's Authorization code app client for APM Seed. */
   clientId: string;
+  /** env.js `unifyManagementUrl`: Unify Management, where admins create app clients. Not every env.js has it. */
+  managementUrl?: string;
   /** From the developer's .env: shown, never stored or removed. */
   builtIn?: boolean;
 }
@@ -34,6 +36,8 @@ export interface EnvValues {
   cognitoUserPoolId?: string;
   /** Unify's own (default) app client. */
   cognitoClientId?: string;
+  /** Where Unify Management is, for the link to its App clients page. */
+  unifyManagementUrl?: string;
 }
 
 /**
@@ -49,7 +53,7 @@ export function parseEnvJs(text: string): EnvValues {
     const [, key, , value] = m;
     if (key && value !== undefined && !(key in out)) out[key] = value.trim();
   }
-  return { appSyncUrl: out.appSyncUrl, cognitoDomain: out.cognitoDomain, cognitoUserPoolId: out.cognitoUserPoolId, cognitoClientId: out.cognitoClientId };
+  return { appSyncUrl: out.appSyncUrl, cognitoDomain: out.cognitoDomain, cognitoUserPoolId: out.cognitoUserPoolId, cognitoClientId: out.cognitoClientId, unifyManagementUrl: out.unifyManagementUrl };
 }
 
 /** `eu-west-1_AbC123dEf` → `eu-west-1`. */
@@ -66,6 +70,21 @@ export function normaliseAddress(input: string): string | undefined {
     const url = new URL(/^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`);
     if (!/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(url.hostname) && url.hostname !== 'localhost') return undefined;
     return `${url.protocol}//${url.host}`;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * The App clients page in Unify Management, where an admin creates APM Seed's
+ * client: `https://acme-management.unify.cloud` → `…/app-clients`. Undefined
+ * when Unify Management's address isn't known or isn't an https address.
+ */
+export function appClientsUrl(managementUrl: string | undefined): string | undefined {
+  if (!managementUrl?.trim()) return undefined;
+  try {
+    const url = new URL(managementUrl.trim());
+    return url.protocol === 'https:' ? `${url.origin}${url.pathname.replace(/\/+$/, '')}/app-clients` : undefined;
   } catch {
     return undefined;
   }
@@ -152,6 +171,7 @@ export function saveConnection(draft: ConnectionDraft, id = `c${Date.now().toStr
     cognitoDomain: cleanDomain(draft.cognitoDomain),
     userPoolId: draft.userPoolId.trim(),
     clientId: draft.clientId.trim(),
+    ...(appClientsUrl(draft.managementUrl) ? { managementUrl: draft.managementUrl!.trim() } : {}),
   };
   const list = savedConnections().filter((c) => c.id !== id);
   write(LIST, JSON.stringify([...list, connection]));
