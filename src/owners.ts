@@ -10,8 +10,8 @@ import { type Rng, isPersonAttr } from './values';
  * its own review; seeding never does this. Pure; tested.
  */
 
-/** The most objects one update may change: the certified tier's writes per confirmed action. */
-export const MAX_OWNER_WRITES = 1000;
+/** The most objects one update may change: two copies of the whole sample, well within app.json's writes per click. */
+export const MAX_OWNER_WRITES = 2000;
 
 /** An attribute that holds a person. */
 export interface OwnerField {

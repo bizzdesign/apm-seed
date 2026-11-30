@@ -22,7 +22,7 @@ export function renderHelp(app: HTMLElement, o: { redirect: string; back: string
       <div class="page-head">
         <p class="eyebrow">How it works</p>
         <h1>APM Seed: a sample portfolio in minutes</h1>
-        <p class="lead">APM Seed fills an APM environment in Unify with a realistic sample: 110 applications and 24 technologies with attribute values and owners, a capability model of 67 capabilities, and the links between them. Use it to demo or test APM without entering data by hand.</p>
+        <p class="lead">APM Seed fills an APM environment in Unify with a realistic sample: a bank’s estate of 439 applications and the 322 technologies they run on, with attribute values and owners, a capability model of 67 capabilities, and the links between them. Use it to demo or test APM without entering data by hand.</p>
       </div>
 
       <nav class="toc panel" aria-label="On this page">
@@ -94,7 +94,7 @@ export function renderHelp(app: HTMLElement, o: { redirect: string; back: string
         <h3>What it needs</h3>
         <ul>
           <li><strong>Objects with the sample’s names.</strong> It recognises the sample by name only, so an object you made yourself with one of those names (say “Human Resources”) is deleted too. The review lists the counts per type; check them before you tick.</li>
-          <li><strong>At most 500 of them.</strong> If more objects have the sample’s names (the sample was added three or more times), the option isn’t offered: remove some in Unify, then check again.</li>
+          <li><strong>At most 2,000 of them.</strong> If more objects have the sample’s names (the sample was added three or more times), the option isn’t offered: remove some in Unify, then check again.</li>
           <li><strong>An account allowed to delete in the model</strong>, as well as create in it.</li>
         </ul>
         <p class="muted small">Deleting can’t be undone. If the objects matter, export the model first.</p>
@@ -112,7 +112,7 @@ export function renderHelp(app: HTMLElement, o: { redirect: string; back: string
         </ul>
         <h3>What it needs</h3>
         <ul>
-          <li><strong>The sample, added before.</strong> It recognises the sample’s objects by name. Objects you renamed are skipped; if the sample was added more than once, every copy is updated (up to 1,000 objects in one go).</li>
+          <li><strong>The sample, added before.</strong> It recognises the sample’s objects by name. Objects you renamed are skipped; if the sample was added more than once, every copy is updated (up to 2,000 objects in one go).</li>
           <li><strong>People with an account here.</strong> An admin invites them in Unify Management. Service and import accounts are left out. Any role can read the list, so you don’t need to be an admin.</li>
           <li><strong>Owner attributes.</strong> Text attributes whose name contains <em>owner</em>, <em>responsible</em>, <em>contact</em>, <em>steward</em>, <em>person</em> or <em>verified by</em>, in any category, built-in ones included. The APM attribute set has them; check the environment’s attribute model if APM Seed finds none.</li>
           <li><strong>An account allowed to edit the model</strong>, as for adding the sample.</li>

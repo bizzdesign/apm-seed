@@ -1,4 +1,4 @@
-import { type AttributeCategoryValuesPayload, BDCore, type UUID, assertIsUUID } from '@bizzdesign/sdk-bundle/browser';
+import { type AttributeCategoryDefinitionType, type AttributeCategoryValuesPayload, BDCore, type UUID, assertIsUUID } from '@bizzdesign/sdk-bundle/browser';
 import { type SignedIn } from './sdk';
 import { type AttributeUpdate, type CategoryDef, type ExistingObject, type Inventory, type NewObject, type NewRelation, SEED_TYPES, type SeedType, type StoredValue, type Target } from './types';
 
@@ -14,6 +14,17 @@ import { type AttributeUpdate, type CategoryDef, type ExistingObject, type Inven
  */
 
 const PAGE = 100;
+
+/**
+ * The category types whose attributes get values: Unify's built-in (core), the
+ * tenant's own (user), and APM's (apm: APM Application, Technology and Capability
+ * Properties, typed `APM` since backend changeset zz-106, NGH-10814). The SDK
+ * reads only core and user unless asked, so without `apm` APM's attributes stay
+ * empty. SDK 8.2.2 doesn't list `apm` among its types yet (9.1.11 does); it
+ * lower-cases the type the server returns and keeps what's in this list, so it
+ * reads them all the same. Styling categories are left out on purpose.
+ */
+const CATEGORY_TYPES = ['core', 'user', 'apm'] as unknown as AttributeCategoryDefinitionType[];
 
 /** Ids are made by the plan (crypto.randomUUID), so this only checks them. */
 const uuid = (s: string): UUID => {
@@ -44,6 +55,20 @@ function failure(what: string, errors: unknown): Error {
     .map((e) => (e && typeof e === 'object' && 'message' in e && typeof e.message === 'string' ? e.message : JSON.stringify(e)))
     .join(' · ');
   return new Error(`${what} failed: ${text}${list.length > 3 ? ` (and ${list.length - 3} more)` : ''}`);
+}
+
+/**
+ * Runs one write. The SDK returns most refusals, but throws some (InvalidInputError
+ * as a bare “Invalid Input”) with the server's own reason in `error`: that goes
+ * into the message too, so a stop says what was wrong.
+ */
+async function writing<T>(what: string, call: () => Promise<T>): Promise<T> {
+  try {
+    return await call();
+  } catch (error) {
+    const detail = error && typeof error === 'object' && 'error' in error ? (error as { error?: unknown }).error : undefined;
+    throw detail ? failure(what, detail) : error;
+  }
 }
 
 export function tenantTarget(session: SignedIn, label: string): Target {
@@ -87,7 +112,7 @@ export function tenantTarget(session: SignedIn, label: string): Target {
 
     async definitions(type) {
       const out: CategoryDef[] = [];
-      for await (const c of kg.getAttributeCategoryDefinitions({ types: [type] }).stream()) {
+      for await (const c of kg.getAttributeCategoryDefinitions({ types: [type], attributeCategoryDefinitionTypes: CATEGORY_TYPES }).stream()) {
         out.push({
           id: c.id,
           name: c.name,
@@ -130,25 +155,25 @@ export function tenantTarget(session: SignedIn, label: string): Target {
     },
 
     async createObjects(objects: NewObject[]) {
-      const result = await kg.createObjects(objects.map((o) => ({ id: uuid(o.id), type: o.type, name: o.name, description: o.description })));
+      const result = await writing('Creating objects', () => kg.createObjects(objects.map((o) => ({ id: uuid(o.id), type: o.type, name: o.name, description: o.description }))));
       if (!result.ok) throw failure('Creating objects', result.val);
     },
 
     // Attributes are set after creating: values sent with a create are dropped.
     async updateObjects(updates: AttributeUpdate[]) {
       // Values are generated from, or read back from, this environment's own attribute model.
-      const result = await kg.updateObjects(updates.map((u) => ({ id: uuid(u.id), attributes: u.attributes as AttributeCategoryValuesPayload<'BDCore'>[] })));
+      const result = await writing('Setting attribute values', () => kg.updateObjects(updates.map((u) => ({ id: uuid(u.id), attributes: u.attributes as AttributeCategoryValuesPayload<'BDCore'>[] }))));
       if (!result.ok) throw failure('Setting attribute values', result.val);
     },
 
     async createRelations(relations: NewRelation[]) {
-      const result = await kg.createRelations(relations.map((r) => ({ id: uuid(r.id), roleName: r.roleName, sourceObjectId: uuid(r.sourceObjectId), targetObjectId: uuid(r.targetObjectId), name: '' })));
+      const result = await writing('Creating relations', () => kg.createRelations(relations.map((r) => ({ id: uuid(r.id), roleName: r.roleName, sourceObjectId: uuid(r.sourceObjectId), targetObjectId: uuid(r.targetObjectId), name: '' }))));
       if (!result.ok) throw failure('Creating relations', result.val);
     },
 
     // Deleting an object deletes its relations and attribute values with it.
     async deleteObjects(ids: string[]) {
-      const result = await kg.deleteObjects({ ids: ids.map(uuid) });
+      const result = await writing('Deleting the earlier sample', () => kg.deleteObjects({ ids: ids.map(uuid) }));
       if (!result.ok) throw failure('Deleting the earlier sample', result.val);
     },
   };

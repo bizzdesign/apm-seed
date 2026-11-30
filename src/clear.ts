@@ -9,8 +9,8 @@ import { type ExistingObject, SEED_TYPES, type SeedType, TYPE_LABEL } from './ty
  * Pure; tested.
  */
 
-/** The most objects one run may delete: the certified tier's deletes per confirmed action. */
-export const MAX_DELETES = 500;
+/** The most objects one run may delete (app.json's deletes per click): two copies of the whole sample. */
+export const MAX_DELETES = 2000;
 
 export interface EarlierSample {
   ids: string[];
@@ -29,7 +29,7 @@ export function earlierSample(objects: readonly Pick<ExistingObject, 'id' | 'typ
   return { ids, counts };
 }
 
-/** E.g. “110 applications, 24 technologies and 67 capabilities”. */
+/** E.g. “439 applications, 322 technologies and 67 capabilities”. */
 export function describeEarlier(e: EarlierSample): string {
   return andList(SEED_TYPES.filter((t) => e.counts[t]).map((t) => `${n(e.counts[t])} ${e.counts[t] === 1 ? TYPE_LABEL[t].one : TYPE_LABEL[t].many}`));
 }

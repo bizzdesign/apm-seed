@@ -1,4 +1,5 @@
-import { type AttrDef, type CategoryDef, type CategoryValues, type Value } from './types';
+import { type Profile, profileValue } from './profile';
+import { type AttrDef, type CategoryDef, type CategoryValues, type Facts, type SampleObject, type Value } from './types';
 
 /**
  * Attribute values that look right for what an attribute is called and its
@@ -6,25 +7,8 @@ import { type AttrDef, type CategoryDef, type CategoryValues, type Value } from 
  * that environment defines and never drifts from it. Pure; tested.
  */
 
-export type Rng = () => number;
-
-/** A small seeded generator (mulberry32): the same seed gives the same portfolio. */
-export function mulberry32(seed: number): Rng {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-export function hashStr(s: string): number {
-  let h = 0;
-  for (let i = 0; i < s.length; i++) h = (h * 31 + (s.codePointAt(i) ?? 0)) >>> 0;
-  return h;
-}
+export { type Rng, hashStr, mulberry32 } from './rng';
+import { type Rng, hashStr } from './rng';
 
 export const pick = <T>(rng: Rng, list: readonly T[]): T => list[Math.floor(rng() * list.length)]!;
 export const between = (rng: Rng, min: number, max: number) => Math.floor(min + rng() * (max - min + 1));
@@ -52,8 +36,79 @@ const LICENSES = ['Per-seat', 'Enterprise', 'Subscription', 'Perpetual', 'Usage-
 /** Attributes that hold a person: filled only when owners are asked for. */
 export const isPersonAttr = (name: string) => /owner|responsible|verified by|contact|steward|person/i.test(name);
 
-/** A value for one attribute, or undefined to leave it empty (an unknown text, a reference, an enum without values). */
-export function valueFor(attr: AttrDef, rng: Rng, people: readonly string[], today: Date): Value | undefined {
+/** Which enum meaning an attribute's name points to, so e.g. a “Technology status” prefers Adopt/Hold over lifecycle values. */
+const ENUM_MEANING: [string, RegExp][] = [
+  ['lifecycle', /life ?cycle|phase/],
+  ['time', /\btime\b|rationali[sz]|disposition|recommend/],
+  ['deployment', /deploy|hosting/],
+  ['verification', /verif|review|confidence/],
+  ['sourcing', /sourc|development|build/],
+  ['category', /categor|layer|\btype\b/],
+  ['status', /status|radar|standard/],
+];
+
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+const asDate = (iso: string) => new Date(`${iso}T12:00:00Z`);
+
+/**
+ * The value the source data gives this attribute, if any. An enum takes a
+ * value only for a meaning its name points to (“Lifecycle State” → lifecycle,
+ * “Technology Status” → status), matched by value name; matching on values
+ * alone would put a lifecycle's “Planned” into AI Availability. Dates, text
+ * and yes/no match on the attribute's name too.
+ */
+export function valueFromFacts(attr: AttrDef, facts: Facts | undefined): Value | undefined {
+  if (!facts) return undefined;
+  const nm = attr.name.toLowerCase();
+  switch (attr.type.toLowerCase()) {
+    case 'enum': {
+      if (!attr.enumValues?.length || !facts.enums) return undefined;
+      const byName = new Map(attr.enumValues.map((v) => [norm(v.name), v.id]));
+      const meanings = ENUM_MEANING.filter(([, re]) => re.test(nm)).map(([m]) => m);
+      for (const m of meanings) {
+        for (const want of facts.enums[m] ?? []) {
+          const id = byName.get(norm(want));
+          if (id) return { type: 'enum', value: id };
+        }
+      }
+      return undefined;
+    }
+    case 'date':
+      // The source's dates are its lifecycle: not contract, support, certification or verification dates.
+      if (/contract|support|expir|certif|verif|renewal|vendor/.test(nm)) return undefined;
+      if (facts.start && /go.?live|start|install|introduc|in service|launch|acquir/.test(nm)) return { type: 'date', value: asDate(facts.start) };
+      if (facts.end && /\beol\b|end of life|end date|lifecycle end|retire|sunset|decommission|phase.?out/.test(nm)) return { type: 'date', value: asDate(facts.end) };
+      return undefined;
+    case 'string':
+    case 'text': {
+      const type = attr.type.toLowerCase() as 'string' | 'text';
+      const found =
+        (/version/.test(nm) && facts.version) ||
+        (/vendor|publisher|manufacturer|supplier/.test(nm) && facts.vendor) ||
+        (/short ?name|abbrev|alias|acronym/.test(nm) && facts.shortName) ||
+        (/auth/.test(nm) && facts.text?.authentication) ||
+        (/development|sourcing|build/.test(nm) && facts.text?.development) ||
+        (/architecture/.test(nm) && facts.text?.architecture) ||
+        (/cloud/.test(nm) && facts.text?.cloud) ||
+        undefined;
+      return found ? { type, value: found } : undefined;
+    }
+    case 'boolean':
+      return /strateg/.test(nm) && facts.strategic !== undefined ? { type: 'boolean', value: facts.strategic } : undefined;
+    default:
+      return undefined;
+  }
+}
+
+/**
+ * A value for one attribute: the source data's when it has one, else made up;
+ * undefined to leave it empty (an unknown text, a reference, an enum without values).
+ */
+export function valueFor(attr: AttrDef, rng: Rng, people: readonly string[], today: Date, facts?: Facts): Value | undefined {
+  if (!isPersonAttr(attr.name)) {
+    const known = valueFromFacts(attr, facts);
+    if (known) return known;
+  }
   const nm = attr.name.toLowerCase();
   switch (attr.type.toLowerCase()) {
     case 'enum':
@@ -82,7 +137,7 @@ export function valueFor(attr: AttrDef, rng: Rng, people: readonly string[], tod
       return { type: 'boolean', value: rng() < 0.5 };
     case 'date':
       // Renewals and end-of-life spread from half a year ago to four years out, so some are overdue and some are due soon.
-      if (/eol|end of life|expir|contract end|sunset|renewal/.test(nm)) return { type: 'date', value: daysFrom(rng, today, -180, 1460) };
+      if (/eol|end.?of.?life|expir|contract end|sunset|renewal/.test(nm)) return { type: 'date', value: daysFrom(rng, today, -180, 1460) };
       if (/go.?live|start|install|acquir|created/.test(nm)) return { type: 'date', value: inYears(rng, 2012, today.getUTCFullYear() - 1) };
       return { type: 'date', value: inYears(rng, today.getUTCFullYear() - 2, today.getUTCFullYear() + 3) };
     default:
@@ -99,14 +154,58 @@ export interface Fill {
  * Values for every category of one object; categories that end up empty are left out.
  * Built-in categories count too: their definitions are read-only, their values are not.
  */
-export function categoryValues(defs: readonly CategoryDef[], fill: Fill, rng: Rng, people: readonly string[], today: Date): CategoryValues[] {
+/** Where a value came from: the source data, the object's profile (fits, TIME, AI scores), or made up. */
+export type Source = 'data' | 'profile' | 'madeUp';
+
+/**
+ * A text attribute nothing else knows: still a value that reads as one, from
+ * what its name suggests (a code, a link, an address, a note) or, failing
+ * that, naming what it describes.
+ */
+export function fallbackText(attr: AttrDef, objectName: string): string {
+  const nm = attr.name.toLowerCase();
+  const slug = objectName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'item';
+  if (/\b(code|id|key|number|reference|ref)\b/.test(nm)) return `${slug.slice(0, 3).toUpperCase()}-${String(hashStr(objectName) % 9000 + 1000)}`;
+  if (/url|link|website|site/.test(nm)) return `https://intranet.example.com/portfolio/${slug}`;
+  if (/e-?mail/.test(nm)) return `${slug}@example.com`;
+  if (/note|comment|remark|description|summary/.test(nm)) return `Sample ${attr.name.toLowerCase()} for ${objectName}.`;
+  return `${objectName} ${attr.name.toLowerCase()}`;
+}
+
+export interface ObjectContext {
+  /** The object the values are for: its name and what the source data says about it. */
+  item?: Pick<SampleObject, 'name' | 'facts'>;
+  /** Its profile (src/profile.ts): fits, TIME and AI scores that agree with each other. */
+  profile?: Profile;
+  /** Told about every value and where it came from. */
+  seen?: (attr: AttrDef, source: Source) => void;
+}
+
+/**
+ * Values for every attribute of one object that can hold one: the source
+ * data's where it has a value, the profile's for fits, TIME and AI, else made
+ * up. Only references stay empty (they'd need objects to point at).
+ */
+export function categoryValues(defs: readonly CategoryDef[], fill: Fill, rng: Rng, people: readonly string[], today: Date, context: ObjectContext = {}): CategoryValues[] {
   const out: CategoryValues[] = [];
+  const { item, profile, seen } = context;
   for (const cat of defs) {
     const values: CategoryValues['values'] = [];
     for (const attr of cat.attrs) {
       if (!(isPersonAttr(attr.name) ? fill.owners : fill.attributes)) continue;
-      const v = valueFor(attr, rng, people, today);
-      if (v) values.push({ id: attr.id, ...v });
+      let source: Source = 'madeUp';
+      let v: Value | undefined;
+      if (!isPersonAttr(attr.name)) {
+        v = valueFromFacts(attr, item?.facts);
+        if (v) source = 'data';
+        else if (profile && (v = profileValue(attr, profile))) source = 'profile';
+      }
+      v ??= valueFor(attr, rng, people, today);
+      const type = attr.type.toLowerCase();
+      if (!v && (type === 'string' || type === 'text') && item && !isPersonAttr(attr.name)) v = { type, value: fallbackText(attr, item.name) };
+      if (!v) continue;
+      values.push({ id: attr.id, ...v });
+      seen?.(attr, source);
     }
     if (values.length) out.push({ id: cat.id, values });
   }

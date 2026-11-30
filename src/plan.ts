@@ -8,9 +8,12 @@ import {
   type NewObject,
   type NewRelation,
   type Options,
+  type SampleObject,
+  SEED_TYPES,
   type SeedType,
 } from './types';
-import { type Rng, categoryValues, hashStr, mulberry32 } from './values';
+import { profileFor } from './profile';
+import { type Rng, type Source, categoryValues } from './values';
 
 /**
  * Everything one run writes, worked out before the first write: objects with
@@ -20,6 +23,9 @@ import { type Rng, categoryValues, hashStr, mulberry32 } from './values';
  */
 
 export const DATASET = dataset as Dataset;
+
+/** The most writes one run may make: the whole sample, everything ticked, fits. app.json's write limit per click matches. */
+export const MAX_WRITES = 5000;
 export const CAPABILITY_TREE = captree as CapNode[];
 
 export interface Plan {
@@ -37,11 +43,23 @@ export interface Plan {
   };
   /** Attribute values or owners were asked for on applications or technologies. */
   valuesAsked: boolean;
-  /** Every write the run makes: objects, attribute updates and relations. */
+  /**
+   * Per type, the attributes that get values: from the source data (for at least one
+   * object), from the object's profile (fits, TIME, AI scores), or only made up.
+   */
+  filled: Record<SeedType, { fromData: string[]; profile: string[]; madeUp: string[] }>;
+  /** Every write the run makes: objects, attribute updates and relations (at most MAX_WRITES with the whole sample). */
   writes: number;
   /** Objects to delete before any of that: an earlier sample, when the person chose to (src/clear.ts). */
   deletes?: string[];
 }
+
+/** No attribute values for any type: for plans that only update owners. */
+export const noValuesFilled = (): Plan['filled'] => ({
+  'BDCore.Application': { fromData: [], profile: [], madeUp: [] },
+  'BDCore.SoftwareTechnology': { fromData: [], profile: [], madeUp: [] },
+  'BDCore.Capability': { fromData: [], profile: [], madeUp: [] },
+});
 
 export interface PlanInput {
   options: Options;
@@ -83,43 +101,6 @@ export function flatten(tree: readonly CapNode[]): { node: CapNode; parent?: Cap
   return out;
 }
 
-// ── Application → technology links: keyword rules plus a weighted baseline, 2–5 per application, the same every run ──
-
-const RULES: [RegExp, string[]][] = [
-  [/sap|s\/4hana|fieldglass|ariba|fiori/i, ['ABAP', 'Oracle Database', 'Java']],
-  [/oracle/i, ['Oracle Database', 'Java']],
-  [/microsoft|azure|sharepoint|365|dynamics|power bi/i, ['.NET / C#', 'Microsoft SQL Server', 'Microsoft Entra ID']],
-  [/tableau|looker|cognos|power bi|snowflake|databricks|\bdbt\b|celonis|signavio|fivetran|analytics|forecasting|amplitude|pendo/i, ['Databricks', 'Power BI', 'Python']],
-  [/kafka|mulesoft|integration|workato|api|twilio/i, ['Apache Kafka', 'MuleSoft Anypoint', 'Azure API Management']],
-  [/okta|crowdstrike|splunk|qualys|zscaler|proofpoint|vault|identity|security|entra/i, ['Microsoft Entra ID', 'HashiCorp Vault']],
-  [/github|jira|sonarqube|postman|launchdarkly|sentry|datadog|dynatrace|pagerduty/i, ['Docker', 'GraphQL', 'OpenTelemetry']],
-  [/aws|terraform|cloudflare|kubernetes|meraki|solarwinds|nexthink/i, ['Terraform', 'Azure Kubernetes Service', 'Docker']],
-  [/legacy|in-house|portal|billing|websphere/i, ['Java', 'IBM WebSphere', 'Oracle Database']],
-  [/next-gen|customer portal|shopify|contentful|commerce/i, ['React', 'GraphQL', 'Redis']],
-];
-
-const BASELINE: [string, number][] = [
-  ['Docker', 10], ['PostgreSQL', 9], ['Microsoft Entra ID', 8], ['Python', 7], ['React', 6], ['Angular', 6], ['Terraform', 5],
-  ['OpenTelemetry', 5], ['Redis', 4], ['Azure Kubernetes Service', 4], ['Java', 4], ['.NET / C#', 3], ['GraphQL', 3], ['Vue.js', 2],
-];
-
-function baseline(rng: Rng): string {
-  const total = BASELINE.reduce((s, [, w]) => s + w, 0);
-  let r = rng() * total;
-  for (const [name, w] of BASELINE) if ((r -= w) <= 0) return name;
-  return BASELINE[BASELINE.length - 1]![0];
-}
-
-/** The technologies an application depends on, by name. Seeded by the name, so a run never reshuffles them. */
-export function techNamesFor(appName: string): string[] {
-  const rng = mulberry32(hashStr(appName));
-  const chosen = new Set<string>();
-  for (const [re, names] of RULES) if (re.test(appName)) names.forEach((n) => chosen.add(n));
-  const target = 2 + Math.floor(rng() * 4);
-  for (let guard = 0; chosen.size < target && guard < 50; guard++) chosen.add(baseline(rng));
-  return [...chosen];
-}
-
 // ── The plan ──
 
 export function buildPlan({ options: o, defs, people, rng, uuid, today }: PlanInput): Plan {
@@ -130,11 +111,16 @@ export function buildPlan({ options: o, defs, people, rng, uuid, today }: PlanIn
   const appIds = new Map<string, string>();
   const techIds = new Map<string, string>();
 
-  const add = (type: SeedType, name: string, description: string, withAttributes: boolean) => {
+  const sources = Object.fromEntries(SEED_TYPES.map((t) => [t, { data: new Set<string>(), profile: new Set<string>(), madeUp: new Set<string>() }])) as Record<
+    SeedType,
+    Record<Source, Set<string>>
+  >;
+  const add = (type: SeedType, item: SampleObject, withAttributes: boolean) => {
     const id = uuid();
-    objects.push({ id, type, name, description });
+    objects.push({ id, type, name: item.name, description: item.description });
     if (withAttributes) {
-      const attributes = categoryValues(defs[type] ?? [], fill, rng, people, today);
+      const seen = (attr: { name: string }, source: Source) => sources[type][source].add(attr.name);
+      const attributes = categoryValues(defs[type] ?? [], fill, rng, people, today, { item, profile: profileFor(item, type), seen });
       if (attributes.length) updates.push({ id, attributes });
     }
     return id;
@@ -144,8 +130,8 @@ export function buildPlan({ options: o, defs, people, rng, uuid, today }: PlanIn
 
   if (o.portfolio) {
     const withAttributes = o.attributes || o.owners;
-    for (const a of DATASET.apps.slice(0, clamp(o.applications, DATASET.apps.length))) appIds.set(a.name, add('BDCore.Application', a.name, a.description, withAttributes));
-    for (const t of DATASET.techs.slice(0, clamp(o.technologies, DATASET.techs.length))) techIds.set(t.name, add('BDCore.SoftwareTechnology', t.name, t.description, withAttributes));
+    for (const a of DATASET.apps.slice(0, clamp(o.applications, DATASET.apps.length))) appIds.set(a.name, add('BDCore.Application', a, withAttributes));
+    for (const t of DATASET.techs.slice(0, clamp(o.technologies, DATASET.techs.length))) techIds.set(t.name, add('BDCore.SoftwareTechnology', t, withAttributes));
   }
 
   let hierarchy = 0;
@@ -153,20 +139,21 @@ export function buildPlan({ options: o, defs, people, rng, uuid, today }: PlanIn
   if (o.capabilities) {
     const capIds = new Map<CapNode, string>();
     const flat = flatten(CAPABILITY_TREE);
-    for (const { node } of flat) capIds.set(node, add('BDCore.Capability', node.name, node.description, false));
+    for (const { node } of flat) capIds.set(node, add('BDCore.Capability', node, o.attributes || o.owners));
     for (const { node, parent } of flat) {
       if (!parent) continue;
       relate('isParentOf', capIds.get(parent)!, capIds.get(node)!);
       hierarchy++;
     }
     // Links only reach applications and technologies made in this run.
-    for (const { node } of flat) {
-      const capId = capIds.get(node)!;
-      for (const [pattern, ids] of [[node.appMatch, appIds], [node.techMatch, techIds]] as const) {
-        if (!pattern) continue;
-        const re = new RegExp(pattern, 'i');
-        for (const [name, id] of ids) {
-          if (!re.test(name)) continue;
+    const capByName = new Map(flat.map(({ node }) => [node.name, capIds.get(node)!]));
+    for (const [items, ids] of [[DATASET.apps, appIds], [DATASET.techs, techIds]] as const) {
+      for (const item of items) {
+        const id = ids.get(item.name);
+        if (!id) continue;
+        for (const capability of item.capabilities ?? []) {
+          const capId = capByName.get(capability);
+          if (!capId) continue;
           relate('enables', id, capId);
           enables++;
         }
@@ -176,8 +163,10 @@ export function buildPlan({ options: o, defs, people, rng, uuid, today }: PlanIn
 
   let dependsOn = 0;
   if (o.appTech) {
-    for (const [appName, appId] of appIds) {
-      for (const techName of techNamesFor(appName)) {
+    for (const app of DATASET.apps) {
+      const appId = appIds.get(app.name);
+      if (!appId) continue;
+      for (const techName of app.techs ?? []) {
         const techId = techIds.get(techName);
         if (!techId) continue;
         relate('dependsOn', appId, techId);
@@ -200,6 +189,14 @@ export function buildPlan({ options: o, defs, people, rng, uuid, today }: PlanIn
       enables,
       dependsOn,
     },
+    filled: Object.fromEntries(
+      SEED_TYPES.map((t) => {
+        const s = sources[t];
+        const fromData = [...s.data].sort();
+        const profile = [...s.profile].filter((n) => !s.data.has(n)).sort();
+        return [t, { fromData, profile, madeUp: [...s.madeUp].filter((n) => !s.data.has(n) && !s.profile.has(n)).sort() }];
+      }),
+    ) as Plan['filled'],
     valuesAsked: o.portfolio && (o.attributes || o.owners) && count('BDCore.Application') + count('BDCore.SoftwareTechnology') > 0,
     writes: objects.length + updates.length + relations.length,
   };

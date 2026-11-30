@@ -8,8 +8,8 @@ import { demoTarget } from './demo';
 import { renderHelp } from './help';
 import { MAX_OWNER_WRITES, type OwnerPlan, ownerFields, ownerReview, planOwners, sampleNames } from './owners';
 import { optionsHtml, readOptions, saveOptions, savedOptions, syncOptions } from './options';
-import { type Plan, buildPlan, plannedNames } from './plan';
-import { n, review } from './review';
+import { type Plan, buildPlan, noValuesFilled, plannedNames } from './plan';
+import { apmMissing, n, review } from './review';
 import { SeedError, runPlan } from './run';
 import { builtInConnection, callbackUrl, connect, esc, signOutHere } from './sdk';
 import { tenantTarget } from './seed';
@@ -82,7 +82,8 @@ window.addEventListener('hashchange', () => {
 
 async function start(): Promise<void> {
   if (demo) {
-    target = demoTarget(params.get('demo') === 'empty');
+    const mode = params.get('demo');
+    target = demoTarget(mode === 'empty' || mode === 'noapm' ? mode : 'data');
     if (!route()) setup();
     return;
   }
@@ -169,12 +170,14 @@ async function check(options: Options, form: HTMLFormElement): Promise<void> {
   button.disabled = true;
   button.textContent = 'Checking…';
   try {
-    const fill = options.portfolio && (options.attributes || options.owners);
-    const types: SeedType[] = ['BDCore.Application', 'BDCore.SoftwareTechnology'];
+    const values = options.attributes || options.owners;
+    const fill = options.portfolio && values;
+    // Applications, technologies and capabilities all get values, so read all three attribute models.
+    const readDefs = values && (options.portfolio || options.capabilities);
     const all = sampleNames();
     const [inventory, defs, people, earlier] = await Promise.all([
       t.inventory(plannedNames(options)),
-      fill ? Promise.all(types.map((type) => t.definitions(type))) : Promise.resolve([[], []] as CategoryDef[][]),
+      readDefs ? Promise.all(SEED_TYPES.map((type) => t.definitions(type))) : Promise.resolve([[], [], []] as CategoryDef[][]),
       options.owners && options.realPeople && fill ? t.people().catch(() => [] as string[]) : Promise.resolve(undefined),
       // Every object with one of the sample's names, whatever this run adds: what “delete the earlier sample” removes.
       Promise.all(SEED_TYPES.map((type) => t.objectsNamed(type, all[type], []))).then((found) => earlierSample(found.flat())),
@@ -182,7 +185,7 @@ async function check(options: Options, form: HTMLFormElement): Promise<void> {
     const realPeople = people && people.length ? people : undefined;
     const plan = buildPlan({
       options,
-      defs: { 'BDCore.Application': defs[0], 'BDCore.SoftwareTechnology': defs[1] },
+      defs: { 'BDCore.Application': defs[0], 'BDCore.SoftwareTechnology': defs[1], 'BDCore.Capability': defs[2] },
       people: realPeople ?? SAMPLE_PEOPLE,
       rng: mulberry32((Math.random() * 2 ** 32) >>> 0),
       uuid: () => crypto.randomUUID(),
@@ -199,7 +202,8 @@ async function check(options: Options, form: HTMLFormElement): Promise<void> {
         : options.realPeople
           ? 'from sample names (this environment’s people couldn’t be read)'
           : 'from sample names';
-    openReview(inventory, plan, owners, earlier);
+    const missing = fill ? apmMissing({ 'BDCore.Application': defs[0], 'BDCore.SoftwareTechnology': defs[1] }) : [];
+    openReview(inventory, plan, owners, earlier, missing);
   } catch (error) {
     problems.textContent = `Couldn’t check the environment: ${message(error)}`;
   } finally {
@@ -208,8 +212,9 @@ async function check(options: Options, form: HTMLFormElement): Promise<void> {
   }
 }
 
-function openReview(inventory: Parameters<typeof review>[0], plan: Plan, owners: string | undefined, earlier: EarlierSample): void {
-  const r = review(inventory, plan, owners);
+function openReview(inventory: Parameters<typeof review>[0], plan: Plan, owners: string | undefined, earlier: EarlierSample, missing: SeedType[]): void {
+  const r = review(inventory, plan, owners, missing);
+  const names = (list: string[]) => list.map((x) => `<span class="attr">${esc(x)}</span>`).join(', ');
   const old = earlier.ids.length;
   const objects = (count: number) => `${n(count)} ${count === 1 ? 'object' : 'objects'}`;
   const text = {
@@ -243,7 +248,21 @@ function openReview(inventory: Parameters<typeof review>[0], plan: Plan, owners:
       </table>
       ${r.clashes.length ? `<div class="clashes" data-clashes><strong>Names that will appear twice</strong><ul>${r.clashes.map((c) => `<li>${esc(c)}</li>`).join('')}</ul><p class="muted small">APM Seed creates new objects; it doesn’t merge into ones with the same name. Was the sample added here before?</p></div>` : ''}
       <h3>What APM Seed adds</h3>
+      ${r.apmWarning ? `<div class="clashes" data-apm-warning><strong>APM’s attributes aren’t here</strong><p>${esc(r.apmWarning)}</p></div>` : ''}
       <ul class="adds">${r.adds.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>
+      ${
+        r.values.length
+          ? `<details class="values-filled"><summary>Which attributes get values</summary>${r.values
+              .map(
+                (v) => `<p><strong>${esc(v.label)}</strong></p><ul>
+                  ${v.fromData.length ? `<li>From the source data, made up where it has no value: ${names(v.fromData)}</li>` : ''}
+                  ${v.profile.length ? `<li>Worked out to agree with each other (fits with TIME; AI scores with the AI scoring guide): ${names(v.profile)}</li>` : ''}
+                  ${v.madeUp.length ? `<li>Made up: ${names(v.madeUp)}</li>` : ''}
+                </ul>`,
+              )
+              .join('')}</details>`
+          : ''
+      }
       ${clearOption}
       <p class="muted small" data-writes>${text.writesAlongside}</p>
       ${
@@ -357,7 +376,7 @@ function openOwnerReview(plan: OwnerPlan): void {
     if (!confirmed) return;
     const total = SEED_TYPES.reduce((s, t) => s + plan.objects[t], 0);
     void write(
-      { objects: [], updates: plan.updates, relations: [], counts: { applications: 0, technologies: 0, capabilities: 0, attributeUpdates: plan.writes, hierarchy: 0, enables: 0, dependsOn: 0 }, valuesAsked: true, writes: plan.writes },
+      { objects: [], updates: plan.updates, relations: [], counts: { applications: 0, technologies: 0, capabilities: 0, attributeUpdates: plan.writes, hierarchy: 0, enables: 0, dependsOn: 0 }, valuesAsked: true, filled: noValuesFilled(), writes: plan.writes },
       {
         eyebrow: 'Updating owners',
         title: `Updating owners in ${target!.label}`,
@@ -380,7 +399,7 @@ function seed(plan: Plan): Promise<void> {
     done: [
       plan.deletes?.length ? `Deleted the earlier sample: ${n(plan.deletes.length)} ${plan.deletes.length === 1 ? 'object' : 'objects'}, with their relations` : '',
       c.applications || c.technologies ? `${n(c.applications)} applications and ${n(c.technologies)} technologies` : '',
-      c.attributeUpdates ? `Attribute values on ${n(c.attributeUpdates)} of them` : '',
+      c.attributeUpdates ? `Attribute values on ${n(c.attributeUpdates)} objects` : '',
       c.capabilities ? `${n(c.capabilities)} capabilities` : '',
       c.hierarchy + c.enables + c.dependsOn ? `${n(c.hierarchy + c.enables + c.dependsOn)} relations` : '',
     ].filter(Boolean),

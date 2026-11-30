@@ -9,8 +9,8 @@
   "tier": "certified",
   "capabilities": ["read", "write", "delete"],
   "limits": {
-    "write": { "perCall": 50, "perAction": 1000, "confirmAbove": 0 },
-    "delete": { "perCall": 100, "perAction": 500 }
+    "write": { "perCall": 50, "perAction": 5000, "confirmAbove": 0 },
+    "delete": { "perCall": 100, "perAction": 2000 }
   },
   "externalHosts": ["*.unify.cloud", "*.bizzdesign.dev"],
   "source": {

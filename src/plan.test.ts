@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CAPABILITY_TREE, DATASET, DEFAULT_OPTIONS, buildPlan, flatten, plannedNames, techNamesFor } from './plan';
+import { CAPABILITY_TREE, DATASET, DEFAULT_OPTIONS, MAX_WRITES, buildPlan, flatten, plannedNames } from './plan';
 import { type CategoryDef, type Options } from './types';
 import { mulberry32 } from './values';
 
@@ -22,13 +22,20 @@ const plan = (options: Partial<Options> = {}) => {
 };
 
 describe('buildPlan', () => {
-  it('plans the whole sample with everything ticked, under 1,000 writes for one click', () => {
+  it('plans the whole sample with everything ticked, within one run’s writes', () => {
     const p = plan();
-    expect(p.counts).toMatchObject({ applications: 110, technologies: 24, capabilities: 67, attributeUpdates: 134, hierarchy: 57 });
-    expect(p.counts.enables).toBeGreaterThan(80);
-    expect(p.counts.dependsOn).toBeGreaterThan(200);
+    expect(p.counts).toMatchObject({
+      applications: DATASET.apps.length,
+      technologies: DATASET.techs.length,
+      capabilities: 67,
+      attributeUpdates: DATASET.apps.length + DATASET.techs.length,
+      hierarchy: 57,
+    });
+    // Every link in the data is made: application → technology, and application or technology → capability.
+    expect(p.counts.dependsOn).toBe(DATASET.apps.reduce((s, a) => s + (a.techs?.length ?? 0), 0));
+    expect(p.counts.enables).toBe([...DATASET.apps, ...DATASET.techs].reduce((s, x) => s + (x.capabilities?.length ?? 0), 0));
     expect(p.writes).toBe(p.objects.length + p.updates.length + p.relations.length);
-    expect(p.writes).toBeLessThanOrEqual(1000);
+    expect(p.writes).toBeLessThanOrEqual(MAX_WRITES);
   });
 
   it('only links objects made in the same run, and every relation end is one of them', () => {
@@ -62,25 +69,32 @@ describe('buildPlan', () => {
 });
 
 describe('the sample data', () => {
-  it('has unique names per type', () => {
+  it('has unique names per type, ignoring case as Unify does', () => {
     for (const list of [DATASET.apps.map((a) => a.name), DATASET.techs.map((t) => t.name), flatten(CAPABILITY_TREE).map((c) => c.node.name)]) {
-      expect(new Set(list).size).toBe(list.length);
+      expect(new Set(list.map((n) => n.toLowerCase())).size).toBe(list.length);
     }
   });
 
-  it('gives each application 2 to 5 known technologies, the same every time', () => {
+  it('only links to technologies and capabilities that are in the sample', () => {
     const techs = new Set(DATASET.techs.map((t) => t.name));
-    for (const app of DATASET.apps) {
-      const names = techNamesFor(app.name);
-      expect(names.length).toBeGreaterThanOrEqual(2);
-      for (const n of names) expect(techs.has(n)).toBe(true);
-      expect(techNamesFor(app.name)).toEqual(names);
+    const caps = new Set(flatten(CAPABILITY_TREE).filter(({ node }) => !node.children?.length).map(({ node }) => node.name));
+    for (const app of DATASET.apps) for (const t of app.techs ?? []) expect(techs.has(t), `${app.name} → ${t}`).toBe(true);
+    for (const x of [...DATASET.apps, ...DATASET.techs]) {
+      expect(x.capabilities?.length, x.name).toBeGreaterThan(0);
+      for (const c of x.capabilities ?? []) expect(caps.has(c), `${x.name} → ${c}`).toBe(true);
+    }
+  });
+
+  it('keeps descriptions within what Unify accepts', () => {
+    for (const x of [...DATASET.apps, ...DATASET.techs]) {
+      expect(x.description.length, x.name).toBeGreaterThan(0);
+      expect(x.description.length, x.name).toBeLessThanOrEqual(1000);
     }
   });
 
   it('names what each choice would create, for the clash check', () => {
     const names = plannedNames({ ...DEFAULT_OPTIONS, applications: 2, capabilities: false });
-    expect(names['BDCore.Application']).toEqual(['SAP S/4HANA ERP', 'Oracle Financials Cloud']);
+    expect(names['BDCore.Application']).toEqual(DATASET.apps.slice(0, 2).map((a) => a.name));
     expect(names['BDCore.Capability']).toEqual([]);
   });
 });

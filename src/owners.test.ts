@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ownerFields, ownerReview, planOwners, sampleNames } from './owners';
+import { DATASET } from './plan';
 import { type CategoryDef, type ExistingObject } from './types';
 import { mulberry32 } from './values';
 
@@ -94,8 +95,8 @@ describe('ownerReview', () => {
 describe('sampleNames', () => {
   it('covers the whole sample', () => {
     const names = sampleNames();
-    expect(names['BDCore.Application']).toHaveLength(110);
-    expect(names['BDCore.SoftwareTechnology']).toHaveLength(24);
+    expect(names['BDCore.Application']).toHaveLength(DATASET.apps.length);
+    expect(names['BDCore.SoftwareTechnology']).toHaveLength(DATASET.techs.length);
     expect(names['BDCore.Capability']).toHaveLength(67);
   });
 });

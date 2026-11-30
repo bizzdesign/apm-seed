@@ -17,16 +17,42 @@ export interface Item {
   description: string;
 }
 
+/**
+ * What the source data says about an object, by meaning rather than by
+ * attribute: src/values.ts matches it to whatever attributes the environment
+ * defines, and makes up a value for every attribute it doesn't cover.
+ */
+export interface Facts {
+  version?: string;
+  vendor?: string;
+  /** ISO dates: when it went live or started, and its planned or actual end of life. */
+  start?: string;
+  end?: string;
+  shortName?: string;
+  strategic?: boolean;
+  /** Free text by meaning: development, authentication, architecture, cloud. */
+  text?: Partial<Record<string, string>>;
+  /** For enum attributes, by meaning (lifecycle, time, deployment, status, category, sourcing, verification): the value names to look for, best first. */
+  enums?: Partial<Record<string, string[]>>;
+}
+
+export interface SampleObject extends Item {
+  /** Names of the capabilities (leaves of the capability model) it enables. */
+  capabilities?: string[];
+  facts?: Facts;
+}
+
+export interface SampleApp extends SampleObject {
+  /** Names of the technologies it depends on. */
+  techs?: string[];
+}
+
 export interface Dataset {
-  apps: Item[];
-  techs: Item[];
+  apps: SampleApp[];
+  techs: SampleObject[];
 }
 
 export interface CapNode extends Item {
-  /** Case-insensitive pattern: applications whose name matches enable this capability. */
-  appMatch?: string;
-  /** The same for technologies. */
-  techMatch?: string;
   children?: CapNode[];
 }
 
