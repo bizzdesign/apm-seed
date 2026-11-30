@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { appClientsUrl, configurationUrl, envJsUrl, normaliseAddress, parseEnvJs, problems, realtimeOf, redirectUrl, regionOf, suggestName } from './connection';
+import { appClientsUrl, envJsUrl, normaliseAddress, parseEnvJs, problems, realtimeOf, redirectUrl, regionOf, suggestName } from './connection';
 
 const ENV_JS = `globalThis.envConfig = {
   appSyncUrl: 'https://acme-api.unify.cloud/graphql',
@@ -87,11 +87,6 @@ describe('appClientsUrl', () => {
   it('links to the App clients page in Unify Management', () => {
     expect(appClientsUrl('https://acme-management.unify.cloud/')).toBe('https://acme-management.unify.cloud/app-clients');
     expect(appClientsUrl('https://acme.unify.cloud/management')).toBe('https://acme.unify.cloud/management/app-clients');
-  });
-
-  it('links to the Configuration page for the MCP Server Callbacks route', () => {
-    expect(configurationUrl('https://acme.user.unify.cloud')).toBe('https://acme.user.unify.cloud/configuration');
-    expect(configurationUrl(undefined)).toBeUndefined();
   });
 
   it('gives no link when the address is unknown or not https', () => {

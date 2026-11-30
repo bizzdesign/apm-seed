@@ -1,6 +1,6 @@
 import { logoSvg } from './brand';
 import { appClientsLink } from './connect';
-import { appClientsUrl, configurationUrl } from './connection';
+import { appClientsUrl } from './connection';
 import { esc } from './sdk';
 
 /**
@@ -47,8 +47,7 @@ export function renderHelp(app: HTMLElement, o: { redirect: string; back: string
 
       <article class="panel" id="admin">
         <h2>For admins: add APM Seed once</h2>
-        <p>Your Unify only sends people back to addresses it knows. Tell it about APM Seed in one of two ways. You need the system administrator role.</p>
-        <h3>Recommended: an app client for APM Seed</h3>
+        <p>Your Unify only sends people back to addresses it knows, so APM Seed gets an app client of its own. You need the system administrator role.</p>
         <ol class="howto">
           <li>${appClientsUrl(o.managementUrl) ? `Open ${appClientsLink(o.managementUrl)}.` : 'Open <strong>Unify Management</strong> and go to <strong>App clients</strong>. (With your Unify address entered on the connect page, this becomes a link straight to it.)'}</li>
           <li>Choose <strong>Create</strong>, name it <strong>APM Seed</strong>, and pick the <strong>Authorization code</strong> flow. (Not client credentials: people sign in as themselves, so it has no secret and no roles of its own.)</li>
@@ -57,14 +56,7 @@ export function renderHelp(app: HTMLElement, o: { redirect: string; back: string
           <li>Share the client ID with your colleagues, with your Unify address and a link to this page. They enter it under <em>App client ID from your admin</em>.</li>
         </ol>
         <p class="muted small">Needs a Unify from late November 2026 or newer. An Authorization code client created before that shows “Login pages unavailable” when signing in: delete it and create it again. The sign-in page uses Cognito’s standard look for now. To remove APM Seed, delete the app client; nobody can sign in through it after that.</p>
-        <h3>Alternative: through Unify’s own sign-in client</h3>
-        <ol class="howto">
-          <li>${configurationUrl(o.managementUrl) ? `Open <a href="${esc(configurationUrl(o.managementUrl)!)}" target="_blank" rel="noopener">Unify Management › Configuration</a>.` : 'In <strong>Unify Management</strong>, choose <strong>Configuration</strong> in the menu.'}</li>
-          <li>Scroll to <strong>MCP Integration Configuration</strong>, then <strong>MCP Server Callbacks</strong>.</li>
-          <li>In the field showing <code>https://example.com/api/callback</code>, enter exactly ${copy(o.redirect)} and press Enter.</li>
-          <li>There’s no client ID to share: people leave <em>App client ID from your admin</em> empty, and APM Seed uses Unify’s own client, which the lookup finds.</li>
-        </ol>
-        <p class="muted small">Not under AI co-worker › MCP endpoints: that page registers servers the assistant calls, and adding APM Seed there doesn’t let anyone sign in. Either way, the address must match to the character, including <code>https://</code> and the trailing slash.</p>
+        <p class="muted small">The address must match to the character, including <code>https://</code> and the trailing slash.</p>
       </article>
 
       <article class="panel" id="connect-steps">
@@ -72,7 +64,7 @@ export function renderHelp(app: HTMLElement, o: { redirect: string; back: string
         <ol class="howto">
           <li>Open APM Seed. The first time, it asks for your connection.</li>
           <li>Type your <strong>Unify address</strong> and press Enter (or <strong>Look up</strong>). APM Seed reads your Unify’s public connection details and says when it found them.</li>
-          <li>Paste the <strong>app client ID</strong> your admin shared. If they set APM Seed up through MCP Server Callbacks, leave it empty.</li>
+          <li>Paste the <strong>app client ID</strong> your admin shared.</li>
           <li>Keep or change the <strong>name</strong>, and choose <strong>Save and sign in</strong>. You sign in on your own Unify’s sign-in page and come straight back.</li>
           <li>Choose what to add and press <strong>Check environment</strong>. Review what’s there and what will be added, then <strong>Add the sample</strong>.</li>
         </ol>
@@ -146,9 +138,9 @@ export function renderHelp(app: HTMLElement, o: { redirect: string; back: string
         <h2>If it doesn’t work</h2>
         <dl class="faq">
           <dt>The sign-in page says <code>redirect_mismatch</code> or “An error was encountered”</dt>
-          <dd>Your Unify doesn’t know APM Seed’s address for this client. Ask your admin to add exactly ${copy(o.redirect)} as a redirect URL of the APM Seed app client, or under Configuration › MCP Server Callbacks if you left the client ID empty. Check you used the client ID for this environment.</dd>
+          <dd>Your Unify doesn’t know APM Seed’s address for this client. Ask your admin to add exactly ${copy(o.redirect)} as a redirect URL of the APM Seed app client. Check you used the client ID for this environment.</dd>
           <dt>The sign-in page says “Login pages unavailable”</dt>
-          <dd>The app client was created before Unify supported it (late November 2026), or your Unify isn’t updated yet. Your admin deletes the client and creates it again; if that doesn’t help, they can use the MCP Server Callbacks route and you leave the client ID empty. Switch, remove the connection, and add it again with the new client ID (or none).</dd>
+          <dd>The app client was created before Unify supported it (late November 2026), or your Unify isn’t updated yet. Your admin deletes the client and creates it again. Switch, remove the connection, and add it again with the new client ID.</dd>
           <dt>“Couldn’t load …/env.js” after typing the address</dt>
           <dd>Check the address: it’s the one you open Unify on, without anything after the domain. If it’s right, your network may block it; paste the details instead (Connection details).</dd>
           <dt>It stopped half way</dt>
