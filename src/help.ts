@@ -51,7 +51,7 @@ export function renderHelp(app: HTMLElement, o: { redirect: string; back: string
         <ol class="howto">
           <li>${appClientsUrl(o.managementUrl) ? `Open ${appClientsLink(o.managementUrl)}.` : 'Open <strong>Unify Management</strong> and go to <strong>App clients</strong>. (With your Unify address entered on the connect page, this becomes a link straight to it.)'}</li>
           <li>Choose <strong>Create</strong>, name it <strong>APM Seed</strong>, and pick the <strong>Authorization code</strong> flow. (Not client credentials: people sign in as themselves, so it has no secret and no roles of its own.)</li>
-          <li>Under <strong>Redirect URLs</strong>, add exactly: ${copy(o.redirect)} Add the same address as a <strong>sign-out URL</strong>.</li>
+          <li>Under <strong>Callback URLs</strong>, add exactly: ${copy(o.redirect)} Leave <strong>Logout URLs</strong> empty: APM Seed signs out in the browser only.</li>
           <li>Save, and copy the new client’s <strong>Client ID</strong>.</li>
           <li>Share the client ID with your colleagues, with your Unify address and a link to this page. They enter it under <em>App client ID from your admin</em>.</li>
         </ol>
@@ -138,7 +138,7 @@ export function renderHelp(app: HTMLElement, o: { redirect: string; back: string
         <h2>If it doesn’t work</h2>
         <dl class="faq">
           <dt>The sign-in page says <code>redirect_mismatch</code> or “An error was encountered”</dt>
-          <dd>Your Unify doesn’t know APM Seed’s address for this client. Ask your admin to add exactly ${copy(o.redirect)} as a redirect URL of the APM Seed app client. Check you used the client ID for this environment.</dd>
+          <dd>Your Unify doesn’t know APM Seed’s address for this client. Ask your admin to add exactly ${copy(o.redirect)} as a callback URL of the APM Seed app client. Check you used the client ID for this environment.</dd>
           <dt>The sign-in page says “Login pages unavailable”</dt>
           <dd>The app client was created before Unify supported it (late November 2026), or your Unify isn’t updated yet. Your admin deletes the client and creates it again. Switch, remove the connection, and add it again with the new client ID.</dd>
           <dt>“Couldn’t load …/env.js” after typing the address</dt>

@@ -94,7 +94,7 @@ It keeps only technologies some application uses, drops trashed rows and test en
 
 ## Connecting
 
-The same as Rewind. An admin adds APM Seed once: an **Authorization code** app client in Unify Management › App clients, with the published address as redirect and sign-out URL, whose client ID they share. Everyone else types their Unify address, pastes the client ID and signs in. The in-app help page (`#help`) has the steps and shows the exact redirect URL. When the environment's env.js says where Unify Management is (`unifyManagementUrl`), the connect page and the help page link straight to its App clients page.
+The same as Rewind. An admin adds APM Seed once: an **Authorization code** app client in Unify Management › App clients, with the published address as its callback URL (no logout URL needed), whose client ID they share. Everyone else types their Unify address, pastes the client ID and signs in. The in-app help page (`#help`) has the steps and shows the exact callback URL. When the environment's env.js says where Unify Management is (`unifyManagementUrl`), the connect page and the help page link straight to its App clients page.
 
 The account you sign in with must be allowed to create elements and relations, and to delete elements if you delete an earlier sample first.
 
@@ -109,7 +109,7 @@ The account you sign in with must be allowed to create elements and relations, a
 1. Settings › Pages › Source: **GitHub Actions**.
 2. Give the repository read access to `@bizzdesign/sdk-bundle` (package settings › Manage Actions access); the workflow installs it with its own token.
 3. The site is served at `https://<org>.github.io/<repo>/`. For a custom domain, set it in Settings › Pages and set the repository variable `APM_SEED_BASE_PATH` to `/`.
-4. That address is what every admin registers as the redirect URL. It must match exactly, trailing slash included.
+4. That address is what every admin registers as the callback URL. It must match exactly, trailing slash included.
 
 The site holds no secrets and loads nothing from third parties (Inter is bundled).
 
@@ -126,4 +126,4 @@ npm run dev            # http://localhost:4208
 npm test
 ```
 
-To sign in during development, run on a port your app client lists, e.g. `PORT=4200 npm run dev` with `http://localhost:4200` as a redirect URL.
+To sign in during development, run on a port your app client lists, e.g. `PORT=4200 npm run dev` with `http://localhost:4200` as a callback URL.
